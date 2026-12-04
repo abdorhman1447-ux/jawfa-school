@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>فخ! — لعبة المستويات الخادعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+:root{--bg:#1d2440;--panel:#2a3358;--fg:#fff;--gold:#ffd23f;--red:#e84a5f;--font:"Reem Kufi",Tahoma,"Segoe UI",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;pointer-events:none;z-index:2}
+#hud button{pointer-events:auto}
+.ib{width:46px;height:46px;border:3px solid #000;background:#8a4b2a;color:#fff;font-size:22px;border-radius:6px;cursor:pointer;box-shadow:0 4px 0 #000;font-family:var(--font)}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+#lvl{flex:1;text-align:center;font-size:clamp(16px,3.2vw,26px);font-weight:700;text-shadow:0 3px 0 #000}
+#deaths{font-size:clamp(14px,2.6vw,20px);text-shadow:0 2px 0 #000;min-width:70px;text-align:left}
+#pad{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 18px);pointer-events:none;z-index:2}
+body.touch #pad{display:flex}
+#pad .grp{display:flex;gap:14px}
+.tb{pointer-events:auto;width:clamp(64px,13vw,96px);height:clamp(64px,13vw,96px);border-radius:16px;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(28px,6vw,44px);display:flex;align-items:center;justify-content:center;touch-action:none}
+.tb.on{background:rgba(255,210,63,.45)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(15,19,38,.92);z-index:5;padding:20px;text-align:center}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:clamp(40px,9vw,80px);color:var(--gold);text-shadow:0 5px 0 #000;letter-spacing:1px}
+.ov p{margin:0;font-size:clamp(15px,2.6vw,20px);opacity:.9;max-width:560px;line-height:1.7}
+.big{font-family:var(--font);font-size:clamp(20px,4vw,28px);padding:12px 40px;border:3px solid #000;border-radius:10px;background:var(--gold);color:#1d2440;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #000}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#grid button{font-family:var(--font);width:58px;height:58px;font-size:22px;font-weight:700;border:3px solid #000;border-radius:8px;background:#8a4b2a;color:#fff;cursor:pointer;box-shadow:0 4px 0 #000}
+#grid button.done{background:#3c8d5a}
+#grid button:disabled{background:#444a60;color:#888;cursor:default}
+.keys{font-size:14px!important;opacity:.6!important}
+body.touch .keys{display:none}
+#pad .grp{flex-direction:row}
+body.touch .tb{width:min(68px,7.5vw + 10px);height:min(68px,7.5vw + 10px);font-size:28px;background:rgba(0,0,0,.25)}
+#pad{padding-left:calc(env(safe-area-inset-left,0px) + 10px);padding-right:calc(env(safe-area-inset-right,0px) + 10px)}
+@media (max-height:560px){
+  .ov{gap:10px;justify-content:flex-start;overflow-y:auto;padding-top:14px}
+  .ov h1{font-size:44px}
+  .ov p{font-size:14px;line-height:1.5}
+  .big{font-size:20px;padding:8px 32px}
+  #grid{grid-template-columns:repeat(10,1fr);gap:8px}
+  #grid button{width:46px;height:46px;font-size:18px}
+}
+#rot{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:13px;opacity:.7;z-index:6;pointer-events:none;display:none}
+@media (orientation:portrait){body.touch #rot{display:block}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <button class="ib" id="bHome" title="القائمة" aria-label="القائمة">⌂</button>
+  <button class="ib" id="bRestart" title="إعادة المستوى" aria-label="إعادة المستوى">↻</button>
+  <div id="lvl"></div>
+  <div id="deaths">💀 0</div>
+</div>
+
+<div id="pad" dir="ltr">
+  <div class="grp">
+    <div class="tb" id="tL" aria-label="يسار">◀</div>
+    <div class="tb" id="tR" aria-label="يمين">▶</div>
+  </div>
+  <div class="tb" id="tJ" aria-label="قفز">▲</div>
+</div>
+
+<div class="ov" id="menu">
+  <h1>فخ!</h1>
+  <p>أوصل المكعب إلى الباب... إذا استطعت. لا شيء هنا كما يبدو: الأرض قد تسقط، والأشواك تختبئ، والباب خجول.</p>
+  <button class="big" id="bPlay">ابدأ</button>
+  <div id="grid"></div>
+  <p class="keys">الحاسب: الأسهم أو A / D للحركة، والمسافة أو ↑ للقفز، و R للإعادة</p>
+</div>
+
+<div class="ov" id="win" hidden>
+  <h1>أحسنت! 🎉</h1>
+  <p id="winTxt"></p>
+  <button class="big" id="bAgain">القائمة</button>
+</div>
+
+<div id="rot">للعب أفضل: أدر الجوال بالعرض ↻</div>
+
+<script>
+"use strict";
+const COLS = 30, ROWS = 16;
+
+/* Legend:
+   #  ground            x  fake ground (not solid)      f  falls after you stand on it
+   ^  spike             h  hidden spike (pops up near)  H  hidden spike (pops when the door flees)
+   i  invisible block, appears when hit from below     b  invisible bridge (solid, shows when stood on)
+   ~  water (press jump to swim)                       v  ceiling spike (falls)   V  falls early
+   P  start            D  door                                                     */
+const LEVELS = [
+  { name: "البداية سهلة... أليس كذلك؟", map: [
+    ...Array(13).fill(""),
+    "..P............h...........D..",
+    "##############################",
+    "##############################"]},
+
+  { name: "قفزة صغيرة", map: [
+    ...Array(11).fill(""),
+    "............i.................",
+    "",
+    "..P.......................D...",
+    "#############...##############",
+    "#############^^^##############"]},
+
+  { name: "الأرض صلبة", map: [
+    ...Array(13).fill(""),
+    "..P........................D..",
+    "########ffffffxffffff#########",
+    "########^^^^^^^^^^^^^#########"]},
+
+  { name: "سباحة هادئة", map: [
+    "", "",
+    "##############################",
+    "........v.........v...........",
+    "",
+    "..P........................D..",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####~~~~~~~~~~~~~~~~~~~~~~####",
+    "####^^^^^^^^^^^^^^^^^^^^^^####",
+    "##############################"]},
+
+  { name: "الباب خجول", door: { flee: [[3,13],[23,4]], dist: 2.5 }, map: [
+    "", "", "", "",
+    "",
+    ".....................#####....",
+    "", "",
+    "...............####...........",
+    "", "",
+    ".........####.................",
+    "",
+    "..P.......................D...",
+    "##############################",
+    "##############################"]},
+
+  { name: "سهل جدًا 🙂", reverse: true, map: [
+    ...Array(13).fill(""),
+    "..P.....^.....^^.....^.....D..",
+    "##############################",
+    "##############################"]},
+
+  { name: "انتبه لرأسك", map: [
+    ...Array(9).fill(""),
+    "##############################",
+    ".....v...v...v...v.....V......",
+    "", "",
+    ".P.........................D..",
+    "##############################",
+    "##############################"]},
+
+  { name: "ثق بي", map: [
+    ...Array(13).fill(""),
+    "..P........................D..",
+    "##########xxbbbbbbbb##########",
+    "##########^^^^^^^^^^##########"]},
+
+  { name: "إلى الأعلى", map: [
+    "", "", "", "",
+    ".........................D....",
+    "..............####..x######...",
+    "",
+    ".............h................",
+    "..........####................",
+    "", "",
+    "......fff.....................",
+    "",
+    "..P.......^^^^^^^^^^^^^^^^^^^.",
+    "##############################",
+    "##############################"]},
+
+  { name: "الأخير... وعد", door: { flee: [[4,13]], dist: 1.2, onFlee: "H" }, map: [
+    ...Array(13).fill(""),
+    "..P......H.....H.....H.....D..",
+    "##############################",
+    "##############################"]},
+];
+
+const TAUNTS = ["هههه 😂","تقريبًا!","لم تتوقع هذا؟","فخ! 😈","الأرض كذبت عليك","مرة أخرى؟","ركّز جيدًا 👀","كان قريبًا!"];
+
+/* ---------- state ---------- */
+const cv = document.getElementById("c"), cx = cv.getContext("2d");
+let W, H, T, OX, OY, dpr;
+let lvlIdx = 0, grid, player, door, spikes, fallers, parts, revealed, active, fTimers, respawns;
+let deaths = +(localStorage.getItem("fakh_deaths") || 0);
+let unlocked = +(localStorage.getItem("fakh_unlocked") || 1);
+let mode = "menu", deadT = 0, taunt = "", titleT = 0, time = 0;
+const key = { l: false, r: false, j: false };
+let jumpBuf = 0, coyote = 0;
+
+const S = 6, G = 38, JV = 16.5, PW = 0.7, PH = 0.9;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.width = Math.round(innerWidth * dpr);
+  H = cv.height = Math.round(innerHeight * dpr);
+  const side = document.body.classList.contains("touch") ? Math.min(160, innerWidth * 0.17) * dpr : 0;
+  T = Math.min((W - 2 * side) / COLS, (H * 0.86) / ROWS);
+  OX = (W - T * COLS) / 2;
+  OY = (H - T * ROWS) / 2 + H * 0.03;
+}
+addEventListener("resize", resize);
+
+/* ---------- level ---------- */
+function load(i) {
+  lvlIdx = i;
+  const L = LEVELS[i];
+  grid = [];
+  spikes = []; fallers = []; parts = [];
+  revealed = new Set(); active = new Set(); fTimers = new Map(); respawns = [];
+  door = null;
+  for (let r = 0; r < ROWS; r++) {
+    const row = (L.map[r] || "").padEnd(COLS, ".").slice(0, COLS).split("");
+    for (let c = 0; c < COLS; c++) {
+      const ch = row[c];
+      if (ch === "P") { player = { x: c + (1 - PW) / 2, y: r + 1 - PH, vx: 0, vy: 0, ground: false, water: false, face: 1, walk: 0 }; row[c] = "."; }
+      else if (ch === "D") { door = { c, r, idx: 0, cfg: L.door || null }; row[c] = "."; }
+      else if (ch === "v" || ch === "V") { spikes.push({ x: c, y: r, vy: 0, fall: false, trig: ch === "V" ? 3.2 : 1.0 }); row[c] = "."; }
+    }
+    grid.push(row);
+  }
+  jumpBuf = 0; coyote = 0;
+  titleT = 2.2;
+  document.getElementById("lvl").textContent = `المستوى ${i + 1}`;
+  mode = "play";
+}
+
+const at = (c, r) => { c = Math.floor(c); r = Math.floor(r); return (r < 0 || r >= ROWS || c < 0 || c >= COLS) ? "." : grid[r][c]; };
+function solid(c, r) {
+  if (c < 0 || c >= COLS) return true;
+  const ch = at(c, r);
+  return ch === "#" || ch === "f" || ch === "b" || (ch === "i" && revealed.has(c + "," + r));
+}
+const isSpike = (c, r) => { const ch = at(c, r); return ch === "^" || ((ch === "h" || ch === "H") && active.has(c + "," + r)); };
+const overlap = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+
+function puff(x, y, col, n = 14, sp = 6) {
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, v = Math.random() * sp;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 0.5 + Math.random() * 0.4, col });
+  }
+}
+
+function die() {
+  if (mode !== "play") return;
+  mode = "dead"; deadT = 0.9;
+  deaths++; localStorage.setItem("fakh_deaths", deaths);
+  document.getElementById("deaths").textContent = "💀 " + deaths;
+  taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
+  puff(player.x + PW / 2, player.y + PH / 2, "#ffd23f", 26, 9);
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+
+function win() {
+  mode = "won"; deadT = 0.8;
+  puff(player.x + PW / 2, player.y + PH / 2, "#7cf5ff", 30, 8);
+  const next = lvlIdx + 2;
+  if (next > unlocked) { unlocked = Math.min(next, LEVELS.length + 1); localStorage.setItem("fakh_unlocked", unlocked); }
+}
+
+/* ---------- physics ---------- */
+function step(dt) {
+  const p = player, L = LEVELS[lvlIdx];
+  let dir = (key.r ? 1 : 0) - (key.l ? 1 : 0);
+  if (L.reverse) dir = -dir;
+  if (dir) p.face = dir;
+
+  const sp = p.water ? 4 : S;
+  const acc = p.ground ? 70 : 40;
+  const tv = dir * sp;
+  if (p.vx < tv) p.vx = Math.min(tv, p.vx + acc * dt); else p.vx = Math.max(tv, p.vx - acc * dt);
+
+  jumpBuf -= dt; coyote = p.ground ? 0.09 : coyote - dt;
+  if (jumpBuf > 0) {
+    if (p.water) { p.vy = -7.5; jumpBuf = 0; }
+    else if (coyote > 0) { p.vy = -JV; jumpBuf = 0; coyote = 0; p.ground = false; }
+  }
+
+  let g = p.water ? 12 : G;
+  if (!p.water && p.vy < 0 && !key.j) g *= 2.2;
+  p.vy = Math.min(p.vy + g * dt, p.water ? 3.5 : 18);
+
+  // X
+  p.x += p.vx * dt;
+  for (let r = Math.floor(p.y); r <= Math.floor(p.y + PH - 1e-6); r++)
+    for (let c = Math.floor(p.x); c <= Math.floor(p.x + PW - 1e-6); c++)
+      if (solid(c, r)) {
+        if (p.vx > 0) p.x = c - PW - 1e-4; else if (p.vx < 0) p.x = c + 1 + 1e-4;
+        p.vx = 0;
+      }
+
+  // Y
+  p.y += p.vy * dt;
+  p.ground = false;
+  const under = [];
+  for (let r = Math.floor(p.y); r <= Math.floor(p.y + PH - 1e-6); r++)
+    for (let c = Math.floor(p.x); c <= Math.floor(p.x + PW - 1e-6); c++) {
+      const k = c + "," + r;
+      let s = solid(c, r);
+      if (!s && at(c, r) === "i" && p.vy < 0 && p.y > r + 0.45) { revealed.add(k); s = true; puff(c + 0.5, r + 1, "#ffd23f", 8, 3); }
+      if (!s) continue;
+      if (p.vy > 0) { p.y = r - PH; p.ground = true; under.push([c, r]); }
+      else if (p.vy < 0) p.y = r + 1;
+      p.vy = 0;
+    }
+  // feet resting exactly on a tile
+  if (!p.ground) {
+    const r = Math.floor(p.y + PH + 0.01);
+    if (Math.abs(p.y + PH - r) < 0.011)
+      for (let c = Math.floor(p.x); c <= Math.floor(p.x + PW - 1e-6); c++) if (solid(c, r)) { p.ground = true; under.push([c, r]); }
+  }
+  for (const [c, r] of under) {
+    const ch = at(c, r), k = c + "," + r;
+    if (ch === "b" && !revealed.has(k)) revealed.add(k);
+    if (ch === "f") fTimers.set(k, (fTimers.get(k) || 0) + dt);
+  }
+  for (const [k, t] of fTimers) {
+    if (t > 0.35) {
+      const [c, r] = k.split(",").map(Number);
+      grid[r][c] = ".";
+      fTimers.delete(k);
+      fallers.push({ x: c, y: r, vy: 0 });
+      respawns.push({ c, r, t: 2.5 });
+    }
+  }
+
+  // water
+  const wasWater = p.water;
+  p.water = at(Math.floor(p.x + PW / 2), Math.floor(p.y + PH / 2)) === "~";
+  if (wasWater && !p.water && p.vy < -3) p.vy = Math.min(p.vy, -9.5);
+  if (!wasWater && p.water) puff(p.x + PW / 2, p.y + PH / 2, "#9fd0ff", 8, 3);
+
+  p.walk += Math.abs(p.vx) * dt;
+
+  // hidden spikes
+  const pcx = p.x + PW / 2;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (grid[r][c] === "h" && !active.has(c + "," + r) && Math.abs(pcx - (c + 0.5)) < 1.1 && p.y + PH > r - 0.5 && p.y < r + 1) {
+      active.add(c + "," + r); puff(c + 0.5, r + 1, "#e8e8f0", 6, 3);
+    }
+  }
+
+  // spike contact
+  for (let r = Math.floor(p.y); r <= Math.floor(p.y + PH); r++)
+    for (let c = Math.floor(p.x); c <= Math.floor(p.x + PW); c++)
+      if (isSpike(c, r) && overlap(p.x, p.y, PW, PH, c + 0.18, r + 0.4, 0.64, 0.6)) return die();
+
+  // ceiling spikes
+  for (let k = spikes.length - 1; k >= 0; k--) {
+    const s = spikes[k];
+    if (!s.fall && Math.abs(pcx - (s.x + 0.5)) < s.trig && p.y > s.y) s.fall = true;
+    if (s.fall) {
+      s.vy += G * dt;
+      if (at(Math.floor(s.x + 0.5), Math.floor(s.y + 0.5)) === "~") s.vy = Math.min(s.vy, 4);
+      s.y += s.vy * dt;
+      const c = s.x, rb = Math.floor(s.y + 0.95);
+      if (solid(c, rb) || at(c, rb) === "^" || rb >= ROWS) {
+        const r = rb - 1;
+        if (r >= 0 && rb < ROWS && solid(c, rb) && at(c, r) === ".") grid[r][c] = "^";
+        puff(c + 0.5, s.y + 0.8, "#e8e8f0", 6, 3);
+        spikes.splice(k, 1);
+        continue;
+      }
+    }
+    if (overlap(p.x, p.y, PW, PH, s.x + 0.2, s.y, 0.6, 0.75)) return die();
+  }
+
+  // door
+  if (door) {
+    const dc = door.cfg;
+    const dx = pcx - (door.c + 0.5), dy = (p.y + PH / 2) - (door.r + 0.5);
+    if (dc && door.idx < dc.flee.length && Math.hypot(dx, dy) < dc.dist) {
+      puff(door.c + 0.5, door.r + 0.5, "#c58a4a", 16, 5);
+      [door.c, door.r] = dc.flee[door.idx++];
+      puff(door.c + 0.5, door.r + 0.5, "#c58a4a", 16, 5);
+      if (dc.onFlee === "H")
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] === "H") { active.add(c + "," + r); puff(c + 0.5, r + 1, "#e8e8f0", 6, 3); }
+    } else if (overlap(p.x, p.y, PW, PH, door.c + 0.2, door.r, 0.6, 1)) return win();
+  }
+
+  if (p.y > ROWS + 1) die();
+}
+
+function stepWorld(dt) {
+  for (let k = fallers.length - 1; k >= 0; k--) {
+    const f = fallers[k]; f.vy += G * dt; f.y += f.vy * dt;
+    if (f.y > ROWS + 2) fallers.splice(k, 1);
+  }
+  for (let k = respawns.length - 1; k >= 0; k--) {
+    const s = respawns[k]; s.t -= dt;
+    if (s.t <= 0 && !overlap(player.x, player.y, PW, PH, s.c, s.r, 1, 1)) { grid[s.r][s.c] = "f"; respawns.splice(k, 1); }
+  }
+  for (let k = parts.length - 1; k >= 0; k--) {
+    const q = parts[k]; q.vy += 20 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
+    if (q.life <= 0) parts.splice(k, 1);
+  }
+}
+
+/* ---------- drawing ---------- */
+const X = v => OX + v * T, Y = v => OY + v * T;
+function rect(x, y, w, h, col) { cx.fillStyle = col; cx.fillRect(Math.floor(X(x)), Math.floor(Y(y)), Math.ceil(w * T), Math.ceil(h * T)); }
+
+function drawGround(c, r, glow) {
+  rect(c, r, 1, 1, glow ? "#b77a3c" : "#8a4b2a");
+  const top = at(c, r - 1);
+  if (!(top === "#" || top === "f" || top === "x")) rect(c, r, 1, 0.22, glow ? "#ffe08a" : "#e8a25a");
+  const s = (c * 7 + r * 13) % 5;
+  rect(c + 0.15 + s * 0.12, r + 0.45, 0.14, 0.14, "#6d3a20");
+  rect(c + 0.65 - s * 0.08, r + 0.72, 0.12, 0.12, "#6d3a20");
+}
+
+function drawSpike(c, r, up = true, sc = 1) {
+  cx.fillStyle = "#e8e8f0"; cx.strokeStyle = "#111"; cx.lineWidth = Math.max(1, T * 0.05);
+  for (let k = 0; k < 2; k++) {
+    const x0 = X(c + k * 0.5 + 0.03), x1 = X(c + k * 0.5 + 0.47), xm = (x0 + x1) / 2;
+    const yb = up ? Y(r + 1) : Y(r), yt = up ? Y(r + 1 - 0.6 * sc) : Y(r + 0.75 * sc);
+    cx.beginPath(); cx.moveTo(x0, yb); cx.lineTo(xm, yt); cx.lineTo(x1, yb); cx.closePath(); cx.fill(); cx.stroke();
+  }
+}
+
+function drawDoor() {
+  const c = door.c, r = door.r, x = X(c + 0.05), y = Y(r - 0.55), w = T * 0.9, h = T * 1.55;
+  cx.fillStyle = "#111"; cx.beginPath(); cx.moveTo(x, y + h); cx.lineTo(x, y + w / 2); cx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); cx.lineTo(x + w, y + h); cx.closePath(); cx.fill();
+  const i = T * 0.09;
+  cx.fillStyle = "#c58a4a"; cx.beginPath(); cx.moveTo(x + i, y + h); cx.lineTo(x + i, y + w / 2); cx.arc(x + w / 2, y + w / 2, w / 2 - i, Math.PI, 0); cx.lineTo(x + w - i, y + h); cx.closePath(); cx.fill();
+  cx.fillStyle = "#8a5a2b"; cx.fillRect(x + w / 2 - T * 0.03, y + T * 0.15, T * 0.06, h - T * 0.15);
+  const gl = 0.5 + 0.5 * Math.sin(time * 4);
+  cx.fillStyle = `rgba(255,210,63,${0.6 + 0.4 * gl})`; cx.fillRect(x + w * 0.68, y + h * 0.58, T * 0.12, T * 0.12);
+}
+
+function drawPlayer() {
+  if (mode === "dead") return;
+  const p = player, x = p.x, y = p.y;
+  const leg = p.ground && Math.abs(p.vx) > 0.5 ? (Math.floor(p.walk * 3) % 2) : 0;
+  rect(x + 0.1, y + 0.75, 0.18, 0.15 + (leg ? 0 : 0.0), "#222");
+  rect(x + 0.42, y + 0.75 + (leg ? -0.05 : 0), 0.18, 0.15, "#222");
+  rect(x, y, PW, 0.78, "#111");
+  rect(x + 0.05, y + 0.05, PW - 0.1, 0.68, "#ffd23f");
+  rect(x + 0.05, y + 0.05, PW - 0.1, 0.12, "#fff08a");
+  const vx = p.face > 0 ? x + 0.2 : x + 0.08;
+  rect(vx, y + 0.24, 0.42, 0.24, "#1d2440");
+  const ex = p.face > 0 ? vx + 0.22 : vx + 0.06;
+  rect(ex, y + 0.29, 0.08, 0.12, "#7cf5ff");
+  rect(ex + 0.12, y + 0.29, 0.08, 0.12, "#7cf5ff");
+}
+
+function draw() {
+  cx.imageSmoothingEnabled = false;
+  cx.fillStyle = "#1d2440"; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = "#222b4d"; cx.fillRect(X(0), Y(0), T * COLS, T * ROWS);
+  // stars
+  cx.fillStyle = "rgba(255,255,255,.25)";
+  for (let k = 0; k < 40; k++) { const sx = (k * 97) % COLS, sy = (k * 53) % 9; cx.fillRect(X(sx + 0.3), Y(sy + 0.4), T * 0.06, T * 0.06); }
+
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const ch = grid[r][c], k = c + "," + r;
+    if (ch === "#" || ch === "f" || ch === "x") drawGround(c, r);
+    else if ((ch === "i" || ch === "b") && revealed.has(k)) { drawGround(c, r, true); }
+    else if (ch === "^") drawSpike(c, r);
+    else if ((ch === "h" || ch === "H") && active.has(k)) drawSpike(c, r);
+  }
+  for (const f of fallers) drawGround(f.x, f.y);
+  for (const s of spikes) drawSpike(s.x, s.y, false);
+  if (door) drawDoor();
+  drawPlayer();
+
+  // water on top
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] === "~") {
+    rect(c, r, 1, 1, "rgba(80,150,255,.45)");
+    if (at(c, r - 1) !== "~") { const wv = Math.sin(time * 3 + c) * 0.05; rect(c, r + wv, 1, 0.1, "rgba(190,225,255,.8)"); }
+  }
+
+  for (const q of parts) { cx.globalAlpha = Math.max(0, q.life * 1.6); rect(q.x - 0.07, q.y - 0.07, 0.14, 0.14, q.col); }
+  cx.globalAlpha = 1;
+
+  cx.textAlign = "center"; cx.direction = "rtl";
+  if (titleT > 0 && mode === "play") {
+    cx.globalAlpha = Math.min(1, titleT);
+    cx.font = `700 ${Math.round(T * 1.1)}px ${getComputedStyle(document.body).fontFamily}`;
+    cx.fillStyle = "#000"; cx.fillText(LEVELS[lvlIdx].name, W / 2 + 3, Y(4.2) + 4);
+    cx.fillStyle = "#fff"; cx.fillText(LEVELS[lvlIdx].name, W / 2, Y(4.2));
+    cx.globalAlpha = 1;
+  }
+  if (mode === "dead") {
+    cx.font = `700 ${Math.round(T * 1.6)}px ${getComputedStyle(document.body).fontFamily}`;
+    cx.fillStyle = "#000"; cx.fillText(taunt, W / 2 + 4, H / 2 + 5);
+    cx.fillStyle = "#e84a5f"; cx.fillText(taunt, W / 2, H / 2);
+  }
+}
+
+/* ---------- loop ---------- */
+let last = performance.now(), acc = 0;
+function frame(now) {
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  time += dt;
+  if (mode === "play" || mode === "dead" || mode === "won") {
+    if (titleT > 0) titleT -= dt;
+    acc += dt;
+    while (acc >= 1 / 120) {
+      if (mode === "play") step(1 / 120);
+      stepWorld(1 / 120);
+      acc -= 1 / 120;
+    }
+    if (mode === "dead") { deadT -= dt; if (deadT <= 0) load(lvlIdx); }
+    if (mode === "won") {
+      deadT -= dt;
+      if (deadT <= 0) { if (lvlIdx + 1 < LEVELS.length) load(lvlIdx + 1); else showWin(); }
+    }
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+function showMenu() {
+  mode = "menu";
+  $("menu").hidden = false; $("win").hidden = true;
+  const g = $("grid"); g.innerHTML = "";
+  LEVELS.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.textContent = i + 1 <= unlocked ? i + 1 : "🔒";
+    b.disabled = i + 1 > unlocked;
+    if (i + 1 < unlocked) b.className = "done";
+    b.onclick = () => start(i);
+    g.appendChild(b);
+  });
+  $("bPlay").textContent = unlocked > 1 ? "متابعة" : "ابدأ";
+}
+function start(i) { $("menu").hidden = true; $("win").hidden = true; load(i); }
+function showWin() {
+  mode = "menu";
+  $("winTxt").textContent = `أنهيت كل المستويات العشرة! عدد مرات السقوط في الفخاخ: ${deaths} 😅`;
+  $("win").hidden = false;
+}
+$("bPlay").onclick = () => start(Math.min(unlocked, LEVELS.length) - 1);
+$("bAgain").onclick = showMenu;
+$("bHome").onclick = showMenu;
+$("bRestart").onclick = () => { if (mode === "play" || mode === "dead") load(lvlIdx); };
+$("deaths").textContent = "💀 " + deaths;
+
+function pressJump(v) { if (v && !key.j) jumpBuf = 0.12; key.j = v; }
+addEventListener("keydown", e => {
+  if (e.repeat && !["ArrowLeft","ArrowRight","KeyA","KeyD"].includes(e.code)) return;
+  switch (e.code) {
+    case "ArrowLeft": case "KeyA": key.l = true; break;
+    case "ArrowRight": case "KeyD": key.r = true; break;
+    case "ArrowUp": case "KeyW": case "Space": pressJump(true); e.preventDefault(); break;
+    case "KeyR": if (mode === "play") load(lvlIdx); break;
+    case "Escape": showMenu(); break;
+    case "Enter": if (mode === "menu" && !$("menu").hidden) $("bPlay").click(); break;
+  }
+});
+addEventListener("keyup", e => {
+  switch (e.code) {
+    case "ArrowLeft": case "KeyA": key.l = false; break;
+    case "ArrowRight": case "KeyD": key.r = false; break;
+    case "ArrowUp": case "KeyW": case "Space": pressJump(false); break;
+  }
+});
+function bindTouch(id, set) {
+  const el = $(id);
+  const on = e => { e.preventDefault(); el.setPointerCapture && el.setPointerCapture(e.pointerId); el.classList.add("on"); set(true); };
+  const off = e => { el.classList.remove("on"); set(false); };
+  el.addEventListener("pointerdown", on);
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => el.addEventListener(t, off));
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindTouch("tL", v => key.l = v);
+bindTouch("tR", v => key.r = v);
+bindTouch("tJ", pressJump);
+if ("ontouchstart" in window || matchMedia("(pointer:coarse)").matches) document.body.classList.add("touch");
+resize();
+addEventListener("blur", () => { key.l = key.r = key.j = false; });
+
+showMenu();
+</script>
+</body>
+</html>
