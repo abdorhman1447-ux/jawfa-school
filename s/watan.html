@@ -217,7 +217,8 @@ function autoSend(ini,m,code){const el=document.getElementById("as");if(!el) ret
    .then(()=>{S.sent=code;save();ok()}).catch(()=>{el.className="as off";el.textContent="تعذّر الإرسال المباشر الآن. أرسل نتيجتك عبر واتساب من الزر التالي."})}
 /* ---------- result code ---------- */
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
-function makeCode(){const p={n:S.name,s:S.stage,g:S.grade,c:S.cls,pre:S.pre,post:S.post,st:D.st.map(s=>S.st[s.id]?S.st[s.id].c:-1),pts:S.pts,im:S.im||null,ib:S.ib||"",ii:S.ii||"",t:Date.now()};
+function stamp(p){const k=hash(JSON.stringify(p));if(S.ck!==k||!S.ct){S.ck=k;S.ct=Date.now();save()}p.t=S.ct;return p}
+function makeCode(){const p=stamp({n:S.name,s:S.stage,g:S.grade,c:S.cls,pre:S.pre,post:S.post,st:D.st.map(s=>S.st[s.id]?S.st[s.id].c:-1),pts:S.pts,im:S.im||null,ib:S.ib||"",ii:S.ii||""});
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return "WT1."+b+"."+hash(SALT+b)}
 function sendView(final){
   const code=makeCode();const pre=sum(S.pre),post=sum(S.post);

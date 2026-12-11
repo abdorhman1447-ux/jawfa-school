@@ -67,6 +67,7 @@ function autoSend(ini,m,code){const el=document.getElementById("as");if(!el) ret
    .then(()=>{S.sent=code;save();ok()}).catch(()=>{el.className="as off";el.textContent="تعذّر الإرسال المباشر الآن. أرسل نتيجتك عبر واتساب من الزر التالي."})}
 const SALT="jwf1448im";
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
+function stamp(p){const k=hash(JSON.stringify(p));if(S.ck!==k||!S.ct){S.ck=k;S.ct=Date.now();save()}p.t=S.ct;return p}
 function home(){put(`<section class="card hero"><span class="tag">${C.tag}</span><h1>${C.t}</h1><p>${C.d}</p></section>
   <section class="card"><h2 style="font-size:20px;margin:0">بياناتك</h2><p class="note">اكتب اسمك الثلاثي كما في سجلات المدرسة، ثم اختر صفك وفصلك.</p>
   <label class="iml">الاسم الثلاثي<input id="rn" maxlength="60" value="${esc(S.name||"")}" autocomplete="name"></label>
@@ -74,7 +75,7 @@ function home(){put(`<section class="card hero"><span class="tag">${C.tag}</span
   <label class="iml">الفصل<select id="rc">${C.c.map(c=>`<option${S.cls===c?" selected":""}>${c}</option>`).join("")}</select></label>
   <p class="note" id="rm" role="status"></p><button class="btn" id="rok" type="button">التالي: قياس الأثر</button></section>`);
   $("#rok").onclick=()=>{const n=$("#rn").value.trim().replace(/\s+/g," ");if(n.split(" ").length<3){$("#rm").textContent="اكتب اسمك الثلاثي.";return}S.name=n;S.grade=$("#rg").value;S.cls=$("#rc").value;save();imSurvey(put,"card",send)}}
-function send(){const p={i:INI,n:S.name,g:S.grade,c:S.cls,im:S.im,ib:S.ib||"",ii:S.ii||"",t:Date.now()};
+function send(){const p=stamp({i:INI,n:S.name,g:S.grade,c:S.cls,im:S.im,ib:S.ib||"",ii:S.ii||""});
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const code="IM1."+b+"."+hash(SALT+b);
   const msg=`قياس أثر ${C.t}\nالاسم: ${S.name}\nالصف: ${S.grade} · الفصل ${S.cls}\n\n${code}`;
   put(`<section class="card"><h2 style="font-size:22px;margin:0">شكرًا لك! أرسل تقييمك</h2><div class="as" id="as" role="status"></div><p class="note" id="wan">إن لم يظهر تأكيد الوصول، اضغط زر واتساب فتفتح محادثة رائد النشاط مباشرة، ثم أرسل الرسالة كما هي دون تعديل؛ فالرمز في آخرها يحمل تقييمك.</p>

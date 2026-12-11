@@ -210,7 +210,8 @@ function autoSend(ini,m,code){const el=document.getElementById("as");if(!el) ret
   fetch(SEND_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ini,n:m.n||"",g:m.g||"",c:m.c||"",code})})
    .then(()=>{S.sent=code;save();ok()}).catch(()=>{el.className="as off";el.textContent="تعذّر الإرسال المباشر الآن. أرسل نتيجتك عبر واتساب من الزر التالي."})}
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
-function sendView(f,best){const p={n:S.name,c:"1",pre:S.pre,post:S.post,fit:f,top:best.id,plan:S.plan,im:S.im||null,ib:S.ib||"",ii:S.ii||"",t:Date.now()};
+function stamp(p){const k=hash(JSON.stringify(p));if(S.ck!==k||!S.ct){S.ck=k;S.ct=Date.now();save()}p.t=S.ct;return p}
+function sendView(f,best){const p=stamp({n:S.name,c:"1",pre:S.pre,post:S.post,fit:f,top:best.id,plan:S.plan,im:S.im||null,ib:S.ib||"",ii:S.ii||""});
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const code="AM1."+b+"."+hash(SALT+b);
   const msg=`اعرف مسارك — نتيجة الطالب\nالاسم: ${S.name}\nالمسار الأقرب: ${best.t} (${f[best.id]}%)\nالمسار الذي أميل إليه: ${S.post.l==="x"?"لم أحدد":P[S.post.l].t}\nالثقة في الاختيار: من ${S.pre.cf} إلى ${S.post.cf}${S.im?"\nقياس الأثر: تم":""}\n\n${code}`;
   render(`<section class="card pop"><h2 style="font-size:22px">إرسال النتيجة</h2><div class="as" id="as" role="status"></div><p class="note" id="wan">إن لم يظهر تأكيد الوصول، اضغط زر واتساب فتفتح محادثة رائد النشاط مباشرة، ثم أرسل الرسالة كما هي دون تعديل؛ فالرمز في آخرها يحمل نتيجتك.</p>

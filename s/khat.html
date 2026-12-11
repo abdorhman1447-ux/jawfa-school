@@ -125,6 +125,7 @@ function autoSend(ini,m,code){const el=document.getElementById("as");if(!el) ret
    .then(()=>{S.sent=code;save();ok()}).catch(()=>{el.className="as off";el.textContent="تعذّر الإرسال المباشر الآن. أرسل نتيجتك عبر واتساب من الزر التالي."})}
 const SALT="jwf1448kh",KG=["الأول المتوسط","الثاني المتوسط","الثالث المتوسط"];
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
+function stamp(p){const k=hash(JSON.stringify(p));if(S.ck!==k||!S.ct){S.ck=k;S.ct=Date.now();save()}p.t=S.ct;return p}
 function finStart(){if(S.name&&S.grade&&S.cls) return imSurvey(h=>render(h,true),"sheet",sendKh);
   render(`<section class="sheet"><h2 style="font-size:22px;margin:0">بياناتك</h2><p class="note">اكتب اسمك الثلاثي كما في سجلات المدرسة، ثم اختر صفك وفصلك.</p>
   <label class="iml">الاسم الثلاثي<input id="rn" maxlength="60" value="${esc(S.name||"")}" autocomplete="name"></label>
@@ -133,7 +134,7 @@ function finStart(){if(S.name&&S.grade&&S.cls) return imSurvey(h=>render(h,true)
   <p class="note" id="rm" role="status"></p><button class="btn" id="rok" type="button">التالي: قياس الأثر</button></section>`,true);
   $("#rok").onclick=()=>{const n=$("#rn").value.trim().replace(/\s+/g," ");if(n.split(" ").length<3){$("#rm").textContent="اكتب اسمك الثلاثي.";return}S.name=n;S.grade=$("#rg").value;S.cls=$("#rc").value;save();imSurvey(h=>render(h,true),"sheet",sendKh)}}
 function sendKh(){const hd=[1,2,3,4,5,6].map(doneDays),tot=hd.reduce((a,b)=>a+b,0);
-  const p={n:S.name,g:S.grade,c:S.cls,hd,im:S.im,ib:S.ib||"",ii:S.ii||"",t:Date.now()};
+  const p=stamp({n:S.name,g:S.grade,c:S.cls,hd,im:S.im,ib:S.ib||"",ii:S.ii||""});
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const code="KH1."+b+"."+hash(SALT+b);
   const msg=`قلمي هويتي — إنجاز الطالب\nالاسم: ${S.name}\nالصف: ${S.grade} · الفصل ${S.cls}\nأيام التدريب المنزلي: ${tot} من 18\nقياس الأثر: تم\n\n${code}`;
   render(`<section class="sheet"><h2 style="font-size:22px;margin:0">إرسال الإنجاز</h2><div class="as" id="as" role="status"></div><p class="note" id="wan">إن لم يظهر تأكيد الوصول، اضغط زر واتساب فتفتح محادثة رائد النشاط مباشرة، ثم أرسل الرسالة كما هي دون تعديل؛ فالرمز في آخرها يحمل إنجازك وتقييمك.</p>
