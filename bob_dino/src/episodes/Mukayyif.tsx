@@ -12,11 +12,11 @@ const A = (p: string) => staticFile(`ep_mukayyif/${p}`);
 
 type Line = {id: keyof typeof ENV; who: 'bob' | 'dino'; t: number; text: string};
 export const LINES: Line[] = [
-  {id: 'b01', who: 'bob', t: 0.3, text: 'ياااه… حر! الجو خمسين درجة!'},
+  {id: 'b01', who: 'bob', t: 0.3, text: 'يا حَرّ! الجو خمسين درجة!'},
   {id: 'b02', who: 'bob', t: 3.6, text: 'خلنا نحطه على ثلاثة وعشرين… أحسن'},
-  {id: 'd03', who: 'dino', t: 7.7, text: 'ثلاثة وعشرين؟ هذا فرن مو مكيف!'},
-  {id: 'd04', who: 'dino', t: 12.7, text: 'ستطعش! جو الديناصورات!'},
-  {id: 'b05', who: 'bob', t: 15.4, text: 'د… دينو! أسناني تطقطق!'},
+  {id: 'd03', who: 'dino', t: 7.7, text: 'ثلاثة وعشرين؟ ذا فرن مو مكيف!'},
+  {id: 'd04', who: 'dino', t: 12.7, text: 'سِتطَعْشَر! جو الديناصورات!'},
+  {id: 'b05', who: 'bob', t: 15.25, text: 'د… دينو! أسناني تطقطق!'},
   {id: 'b06', who: 'bob', t: 18.5, text: 'عطني الريموت!'},
   {id: 'd07', who: 'dino', t: 20.3, text: 'لا! الريموت لي!'},
   {id: 'd08', who: 'dino', t: 28.4, text: 'طيب… نتفاهم؟'},
