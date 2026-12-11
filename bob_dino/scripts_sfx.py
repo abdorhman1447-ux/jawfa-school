@@ -14,6 +14,12 @@ SFX=[
  ('boing','Cartoon boing spring sound effect',0.8),
  ('faint','Cartoon character fainting and falling flat with a thud',1.2),
  ('jingle','Short playful cartoon intro jingle with oud and darbuka, cheerful Arabic comedy sting',4),
+ ('pop','Cartoon bubble pop, short bright',0.5),
+ ('flip','Fast flipping calendar pages, paper flutter rapid',3),
+ ('sting','Dramatic comedic dun dun dunnn orchestral sting',2),
+ ('ding','Magical sparkle chime ding, bright',1.2),
+ ('chase','Frantic fast cartoon chase music, slapstick xylophone and brass',8),
+ ('tiptoe','Sneaky awkward pizzicato tiptoe music, comedic nervous',6),
  ('bed','Light playful comedic background music loop, pizzicato strings and soft Arabic percussion, cartoon sitcom',20),
 ]
 only=sys.argv[1:]
