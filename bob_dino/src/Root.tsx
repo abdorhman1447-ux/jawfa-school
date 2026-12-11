@@ -1,0 +1,13 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {CharTest} from './CharTest';
+import {Mukayyif, FPS, DURATION_S} from './episodes/Mukayyif';
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition id="Mukayyif" component={Mukayyif} durationInFrames={Math.round(DURATION_S * FPS)} fps={FPS} width={1080} height={1920} />
+      <Composition id="CharTest" component={CharTest} durationInFrames={1} fps={30} width={1080} height={1920} />
+    </>
+  );
+};
