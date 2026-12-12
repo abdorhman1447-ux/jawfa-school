@@ -13,6 +13,11 @@ SFX=[
  ('sparkle','Magical twinkle shimmer',1.5),
  ('crunch','Cartoon character happily munching and crunching juicy fruit seeds',3),
  ('gulp','Cartoon quick catch snap and gulp',0.8),
+ ('crack','Hard fruit shell cracking open, dry crunchy crack',0.8),
+ ('puff','Cartoon dusty puff of air, empty and hollow, comedic',1.0),
+ ('whistle','Cartoon character whistling innocently, short nervous tune',2.0),
+ ('glint','Tiny magical ting glint, very short',0.5),
+ ('flutter','Small moth wings fluttering away, comedic',1.2),
  ('slide','Cartoon sliding down and sitting on the floor with a soft thump',1.2),
 ]
 VOX=[
@@ -24,6 +29,9 @@ VOX=[
  ('dino_no',DINO,'[playful] نو نو نو!'),
  ('bob_sigh',BOB,'[sighs] هاااااه…'),
  ('bob_aww',BOB,'[touched] أوووووه…'),
+ ('bob_strain',BOB,'[straining] نْغغغغغ… هِمْف!'),
+ ('bob_caught',BOB,'[nervous] هِه… هِه هِه…'),
+ ('dino_hmm',DINO,'[suspicious] هممممم؟'),
  ('dino_giggle',DINO,'[laughs] هِهِهِهِه!'),
 ]
 only=sys.argv[1:]
