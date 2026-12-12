@@ -1,0 +1,7 @@
+mahjoud/audio/*.wav
+out/
+!out/mahjoud/
+out/mahjoud/*
+!out/mahjoud/final.mp4
+mahjoud/audio/*.wav
+out/
