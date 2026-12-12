@@ -26,6 +26,7 @@ export type BobProps = CharState & {
   sweat?: number; // 0..1
   cold?: number; // 0..1 blue tint
   uid?: string;
+  mouth?: 'auto' | 'sad' | 'open' | 'grin' | 'flat';
 };
 
 const Arm: React.FC<{sx: number; sy: number; angle: number; side: 1 | -1; children?: React.ReactNode}> = ({sx, sy, angle, side, children}) => (
@@ -37,7 +38,7 @@ const Arm: React.FC<{sx: number; sy: number; angle: number; side: 1 | -1; childr
 
 export const Bob: React.FC<BobProps> = ({
   x, y, scale = 1, rot = 0, squash = 1, flip = false, talk = 0, eyes = 'normal', shiver = 0, opacity = 1,
-  outfit = 'shemagh', armL = 0, armR = 0, holdRemote = false, sweat = 0, cold = 0, uid = 'bob',
+  outfit = 'shemagh', armL = 0, armR = 0, holdRemote = false, sweat = 0, cold = 0, uid = 'bob', mouth = 'auto',
 }) => {
   const sx = Math.sqrt(squash) * (flip ? -1 : 1), sy = 1 / Math.sqrt(squash);
   const W = 360, H = 640;
@@ -82,7 +83,11 @@ export const Bob: React.FC<BobProps> = ({
         )}
         {outfit === 'plain' && <path d="M 708 450 C 700 380, 740 330, 810 330 C 880 330, 912 380, 908 450" fill="none" stroke="none" />}
         {/* eyes */}
-        {eyes === 'happy' ? (
+        {eyes === 'star' ? (
+          <g>
+            {[ex1, ex2].map((cx) => <path key={cx} d={`M ${cx} ${ey - 17} L ${cx + 5} ${ey - 5} L ${cx + 17} ${ey - 4} L ${cx + 8} ${ey + 4} L ${cx + 11} ${ey + 16} L ${cx} ${ey + 9} L ${cx - 11} ${ey + 16} L ${cx - 8} ${ey + 4} L ${cx - 17} ${ey - 4} L ${cx - 5} ${ey - 5} Z`} fill="#ffc531" stroke={INK} strokeWidth={4} />)}
+          </g>
+        ) : eyes === 'happy' ? (
           <path d={`M ${ex1 - 12} ${ey + 6} L ${ex1} ${ey - 6} L ${ex1 + 12} ${ey + 6} M ${ex2 - 12} ${ey + 6} L ${ex2} ${ey - 6} L ${ex2 + 12} ${ey + 6}`} stroke={INK} strokeWidth={7} fill="none" />
         ) : eyes === 'closed' ? (
           <path d={`M ${ex1 - 10} ${ey} L ${ex1 + 10} ${ey} M ${ex2 - 10} ${ey} L ${ex2 + 10} ${ey}`} stroke={INK} strokeWidth={7} />
@@ -101,7 +106,15 @@ export const Bob: React.FC<BobProps> = ({
           </g>
         )}
         {/* mouth */}
-        {talk > 0.05 ? (
+        {mouth === 'sad' ? (
+          <path d="M 832 458 Q 853 440 876 458" stroke={INK} strokeWidth={7} fill="none" />
+        ) : mouth === 'flat' ? (
+          <path d="M 836 452 L 870 452" stroke={INK} strokeWidth={7} />
+        ) : mouth === 'open' ? (
+          <ellipse cx={853} cy={456} rx={15} ry={19} fill="#3a1414" stroke={INK} strokeWidth={5} />
+        ) : mouth === 'grin' ? (
+          <path d="M 826 440 Q 853 478 882 442 Z" fill="#3a1414" stroke={INK} strokeWidth={6} />
+        ) : talk > 0.05 ? (
           <ellipse cx={853} cy={452} rx={16 + talk * 6} ry={4 + talk * 16} fill="#3a1414" stroke={INK} strokeWidth={5} />
         ) : eyes === 'shock' || eyes === 'dizzy' ? (
           <ellipse cx={853} cy={455} rx={10} ry={12} fill="#3a1414" stroke={INK} strokeWidth={5} />

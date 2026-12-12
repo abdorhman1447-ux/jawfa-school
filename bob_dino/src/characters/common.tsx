@@ -29,7 +29,7 @@ export const ShemaghPattern: React.FC<{id: string}> = ({id}) => (
   </pattern>
 );
 
-export type Eyes = 'normal' | 'happy' | 'shock' | 'angry' | 'dizzy' | 'closed' | 'sly';
+export type Eyes = 'normal' | 'happy' | 'shock' | 'angry' | 'dizzy' | 'closed' | 'sly' | 'star';
 
 export type CharState = {
   x: number; // feet centre, in scene px
