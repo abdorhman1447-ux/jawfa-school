@@ -8,6 +8,7 @@ const DISPLAY = 'Display', UI = 'UI';
 const S = FORMAT.safe;
 const CX = W / 2;
 
+const SHIFT = 2;
 const HITS = [
   [0, 'hook line 1', 'impact'],
   [0.5, 'word', 'pop', { pitch: 'A5' }],
@@ -26,12 +27,12 @@ const HITS = [
   [20, 'card 3', 'tick'],
   [22, 'card 4', 'tick'],
   [24, 'final card lit', 'bell', { pitch: 'A5' }],
-  [25.75, 'to options', 'whoosh', { len: 0.45 }],
-  [26.5, 'option 1', 'pop', { pitch: 'E5' }],
-  [28.5, 'option 2', 'pop', { pitch: 'A5' }],
-  [31, 'any shortcut', 'blip', { pitch: 'E6' }],
-  [34, 'end card', 'impact'],
-  [35, 'follow', 'bell', { pitch: 'A5' }],
+  [27.75, 'to options', 'whoosh', { len: 0.45 }],
+  [28.5, 'option 1', 'pop', { pitch: 'E5' }],
+  [30.5, 'option 2', 'pop', { pitch: 'A5' }],
+  [34, 'any shortcut', 'blip', { pitch: 'E6' }],
+  [36, 'end card', 'impact'],
+  [37, 'follow', 'bell', { pitch: 'A5' }],
 ];
 
 // ------------------------------------------------------------ Arabic word layout (RTL, shaping kept per word)
@@ -239,7 +240,7 @@ function chevron(ctx, x, y, s, color) {   // points left (RTL "next")
 function sSteps(ctx, u) {
   ground(ctx, u);
   const enter = 1 - E.outQuint(prog(u, 13.75, 14.5));          // whip in from the left
-  const exit = E.inBack(prog(u, 25.5, 26.05), 1.2);            // cards slide up and out
+  const exit = E.inBack(prog(u, 27.5, 28.05), 1.2);            // cards slide up and out
   ctx.save(); ctx.translate(-enter * W, -exit * H);
   const tk = springU(u, 14, SPRING.bouncy);
   wordsLine(ctx, ['كيف', 'تفعّلها؟'], CX, S.y + 110, font(140, 900, DISPLAY), (i) => ({ k: 1, s: lerp(0.6, 1, tk), color: i ? C.accent : C.paper }));
@@ -307,7 +308,7 @@ function sOptions(ctx, u) {
     r.icon(ctx, x0 + 150, y + ch / 2, 72, C.accent);
     ctx.restore();
   });
-  const ck = springU(u, 31, SPRING.bouncy);
+  const ck = springU(u, 32, SPRING.bouncy);
   if (ck > 0.001) {
     const f = font(62, 700, UI);
     ctx.font = f; const tw = ctx.measureText('+ أو أي اختصار تبيه').width + 90;
@@ -347,8 +348,8 @@ M.film({
     ctx.direction = 'rtl';
     if (u < 6) sHook(ctx, u);
     else if (u < 14) sTap(ctx, u);
-    else if (u < 26) sSteps(ctx, u);
-    else if (u < 34) sOptions(ctx, u);
-    else sEnd(ctx, u);
+    else if (u < 28) sSteps(ctx, u);
+    else if (u < 36) sOptions(ctx, u - SHIFT);   // later scenes run SHIFT beats later
+    else sEnd(ctx, u - SHIFT);
   },
 });
