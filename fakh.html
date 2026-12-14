@@ -2,14 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>فخ! — لعبة المستويات الخادعة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&display=swap">
 <style>
 :root{--bg:#1d2440;--panel:#2a3358;--fg:#fff;--gold:#ffd23f;--red:#e84a5f;--font:"Reem Kufi",Tahoma,"Segoe UI",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;touch-action:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;touch-action:manipulation}
+canvas,#pad,.tb{touch-action:none}
+.ico{width:1em;height:1em;display:block}
+#deaths{display:flex;align-items:center;gap:6px;justify-content:flex-end}#deaths .ico{width:1.1em;height:1.1em;filter:drop-shadow(0 2px 0 #000)}
+.ib{display:grid;place-items:center}
+#grid button .ico{width:22px;height:22px;margin:auto}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;pointer-events:none;z-index:2}
 #hud button{pointer-events:auto}
@@ -53,18 +58,18 @@ body.touch .tb{width:min(68px,7.5vw + 10px);height:min(68px,7.5vw + 10px);font-s
 <canvas id="c"></canvas>
 
 <div id="hud">
-  <button class="ib" id="bHome" title="القائمة" aria-label="القائمة">⌂</button>
-  <button class="ib" id="bRestart" title="إعادة المستوى" aria-label="إعادة المستوى">↻</button>
+  <button class="ib" id="bHome" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></button>
+  <button class="ib" id="bRestart" title="إعادة المستوى" aria-label="إعادة المستوى"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></svg></button>
   <div id="lvl"></div>
-  <div id="deaths">💀 0</div>
+  <div id="deaths" aria-label="مرات السقوط"><span id="dn">0</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 17-.5-1-.5 1z" /> <path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z" /> <circle cx="15" cy="12" r="1" /> <circle cx="9" cy="12" r="1" /></svg></div>
 </div>
 
 <div id="pad" dir="ltr">
   <div class="grp">
-    <div class="tb" id="tL" aria-label="يسار">◀</div>
-    <div class="tb" id="tR" aria-label="يمين">▶</div>
+    <div class="tb" id="tL" role="button" aria-label="يسار"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></div>
+    <div class="tb" id="tR" role="button" aria-label="يمين"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></div>
   </div>
-  <div class="tb" id="tJ" aria-label="قفز">▲</div>
+  <div class="tb" id="tJ" role="button" aria-label="قفز"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg></div>
 </div>
 
 <div class="ov" id="menu">
@@ -244,7 +249,9 @@ function solid(c, r) {
 const isSpike = (c, r) => { const ch = at(c, r); return ch === "^" || ((ch === "h" || ch === "H") && active.has(c + "," + r)); };
 const overlap = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
 function puff(x, y, col, n = 14, sp = 6) {
+  if (RM.matches) { n = Math.ceil(n / 4); sp *= 0.35; }
   for (let k = 0; k < n; k++) {
     const a = Math.random() * Math.PI * 2, v = Math.random() * sp;
     parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 0.5 + Math.random() * 0.4, col });
@@ -255,10 +262,10 @@ function die() {
   if (mode !== "play") return;
   mode = "dead"; deadT = 0.9;
   deaths++; localStorage.setItem("fakh_deaths", deaths);
-  document.getElementById("deaths").textContent = "💀 " + deaths;
+  document.getElementById("dn").textContent = deaths;
   taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
   puff(player.x + PW / 2, player.y + PH / 2, "#ffd23f", 26, 9);
-  if (navigator.vibrate) navigator.vibrate(60);
+  if (navigator.vibrate && !RM.matches) navigator.vibrate(60);
 }
 
 function win() {
@@ -524,13 +531,15 @@ requestAnimationFrame(frame);
 
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
+const LOCK = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>';
 function showMenu() {
   mode = "menu";
   $("menu").hidden = false; $("win").hidden = true;
   const g = $("grid"); g.innerHTML = "";
   LEVELS.forEach((_, i) => {
     const b = document.createElement("button");
-    b.textContent = i + 1 <= unlocked ? i + 1 : "🔒";
+    if (i + 1 <= unlocked) { b.textContent = i + 1; b.setAttribute("aria-label", `المستوى ${i + 1}` + (i + 1 < unlocked ? "، مكتمل" : "")); }
+    else { b.innerHTML = LOCK; b.setAttribute("aria-label", `المستوى ${i + 1}، مقفل`); }
     b.disabled = i + 1 > unlocked;
     if (i + 1 < unlocked) b.className = "done";
     b.onclick = () => start(i);
@@ -548,7 +557,7 @@ $("bPlay").onclick = () => start(Math.min(unlocked, LEVELS.length) - 1);
 $("bAgain").onclick = showMenu;
 $("bHome").onclick = showMenu;
 $("bRestart").onclick = () => { if (mode === "play" || mode === "dead") load(lvlIdx); };
-$("deaths").textContent = "💀 " + deaths;
+$("dn").textContent = deaths;
 
 function pressJump(v) { if (v && !key.j) jumpBuf = 0.12; key.j = v; }
 addEventListener("keydown", e => {
