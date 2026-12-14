@@ -1,0 +1,8 @@
+# regenerable render outputs
+backtap/audio/
+out/**
+!out/
+!out/backtap/
+!out/backtap/final.mp4
+!out/backtap/poster.png
+node_modules/
