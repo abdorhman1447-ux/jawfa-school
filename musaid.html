@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>المساعد الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#E6EBF2; --paper:#FFFDF9; --sunk:#ECE6DC; --line:#DCD2C2; --fg:#2A2118; --muted:#6E6253;
+  --ink:#1F3A6B; --red:#A63A2A; --ok:#2E7D4F; --gold:#B8862B; --on:#FFFFFF;
+  --display:"Reem Kufi","IBM Plex Sans Arabic",sans-serif; --body:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{--bg:#15120E;--paper:#1F1A14;--sunk:#2A231B;--line:#3A3127;--fg:#EFE7DA;--muted:#B3A690;--ink:#9DB7EA;--red:#E58A78;--ok:#6ED29A;--gold:#E2B456;--on:#15120E;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.7;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:#1F3A6B;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.top b{font-family:var(--display);font-size:22px;flex:1}
+.top button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:99px;padding:5px 14px;font-size:14px;cursor:pointer}
+.wrap{flex:1;width:100%;max-width:760px;margin:0 auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-family:var(--display);font-size:19px;margin:0}
+label{font-weight:600;font-size:14px}
+select,input[type=password],input[type=text],textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.btn{background:var(--ink);color:var(--on);border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;flex:0 0 auto}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--muted);margin:0}
+.note a{color:var(--ink)}
+.warn{font-size:13px;background:color-mix(in srgb,var(--gold) 12%,var(--paper));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding:8px 12px;border-radius:8px;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:normal;overflow-wrap:anywhere}
+.msg.user{align-self:flex-start;background:var(--ink);color:var(--on);border-end-start-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--paper);border:1px solid var(--line);border-end-end-radius:4px}
+.msg.err{align-self:center;background:transparent;color:var(--red);font-size:14px;text-align:center}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.msg ul,.msg ol{margin:4px 0;padding-inline-start:22px}
+.msg pre{background:var(--sunk);padding:8px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
+.msg code{font-family:ui-monospace,monospace;font-size:.9em}
+.msg h3,.msg h4{font-family:var(--display);margin:6px 0 2px;font-size:17px}
+.msg .copy{display:block;margin-top:6px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:0}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:420px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding-bottom:env(safe-area-inset-bottom,0px)}
+.composer textarea{resize:none;max-height:180px;min-height:46px}
+.dots::after{content:"…";animation:d 1s steps(3) infinite}
+@keyframes d{0%{content:"."}50%{content:".."}100%{content:"..."}}
+</style>
+</head>
+<body>
+<div class="top"><b>المساعد الذكي</b><button id="setBtn" type="button">الإعدادات</button><button id="newBtn" type="button">محادثة جديدة</button></div>
+
+<main class="wrap">
+  <section class="card" id="settings" hidden>
+    <h2>الإعدادات</h2>
+    <p class="warn">المفتاح يُحفظ في هذا المتصفح فقط ويُرسل مباشرة إلى المزوّد الذي تختاره، ولا يمر بالموقع. لا تُدخل أسماء الطلاب أو درجاتهم في المحادثة؛ بعض المزوّدين المجانيين قد يستخدمون المحادثات في تحسين نماذجهم.</p>
+    <label for="prov">المزوّد</label>
+    <select id="prov"></select>
+    <p class="note" id="provNote"></p>
+    <label for="key">مفتاح الـ API</label>
+    <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" dir="ltr" placeholder="الصق المفتاح هنا"><button class="btn ghost" id="showKey" type="button">إظهار</button></div>
+    <label for="model">النموذج</label>
+    <div class="row"><select id="model" dir="ltr"></select><button class="btn ghost" id="loadModels" type="button">تحديث القائمة</button></div>
+    <p class="note" id="modelNote"></p>
+    <div class="row"><button class="btn" id="save" type="button">حفظ</button><button class="btn ghost" id="forget" type="button">حذف المفتاح من هذا الجهاز</button></div>
+  </section>
+
+  <div class="chips" id="modes" role="group" aria-label="نوع المساعدة"></div>
+
+  <section id="log" aria-live="polite"></section>
+
+  <form class="composer" id="form">
+    <textarea id="input" rows="1" placeholder="اكتب طلبك…"></textarea>
+    <button class="btn" id="send" type="submit">إرسال</button>
+  </form>
+</main>
+
+<script>
+(() => {
+  const PROVIDERS = {
+    openrouter: {
+      name: "OpenRouter (نماذج مجانية متعددة)",
+      note: 'سجّل في openrouter.ai ثم أنشئ مفتاحًا من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">صفحة المفاتيح</a>. النماذج المجانية تنتهي بـ :free ولها حد يومي للطلبات.',
+      defaultModel: "meta-llama/llama-3.3-70b-instruct:free",
+      kind: "openai",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      async models(key) {
+        const r = await fetch("https://openrouter.ai/api/v1/models");
+        const j = await r.json();
+        return j.data.map(m => m.id).filter(id => id.endsWith(":free")).sort();
+      }
+    },
+    gemini: {
+      name: "Google Gemini (AI Studio)",
+      note: 'أنشئ مفتاحًا مجانيًا من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. يدعم العربية جيدًا وحدّه المجاني سخي نسبيًا.',
+      defaultModel: "gemini-2.5-flash",
+      kind: "gemini",
+      async models(key) {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=" + encodeURIComponent(key));
+        if (!r.ok) throw new Error(await errText(r));
+        const j = await r.json();
+        return j.models.filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, "")).filter(n => n.startsWith("gemini")).sort();
+      }
+    },
+    groq: {
+      name: "Groq (سريع جدًا)",
+      note: 'أنشئ مفتاحًا مجانيًا من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a>.',
+      defaultModel: "llama-3.3-70b-versatile",
+      kind: "openai",
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      async models(key) {
+        const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + key } });
+        if (!r.ok) throw new Error(await errText(r));
+        const j = await r.json();
+        return j.data.map(m => m.id).filter(id => !/whisper|tts|guard/i.test(id)).sort();
+      }
+    }
+  };
+
+  const BASE = "أنت مساعد لمعلمي ومنسوبي مدرسة متوسطة وثانوية في المملكة العربية السعودية. أجب بالعربية الفصحى الواضحة، باختصار وتنظيم، واستخدم القوائم عند الحاجة. التزم بالمناهج السعودية وقيم المجتمع.";
+  const MODES = [
+    { id: "free", label: "عام", sys: "" },
+    { id: "lesson", label: "تحضير درس", sys: "ساعد في تحضير الدروس: الأهداف، التمهيد، الأنشطة، التقويم، والواجب، مع توزيع زمني للحصة (45 دقيقة)." },
+    { id: "quiz", label: "أسئلة واختبارات", sys: "أنشئ أسئلة متنوعة (اختيار من متعدد، صح وخطأ، مقالية) مع الإجابات النموذجية في النهاية، ومتدرجة في الصعوبة." },
+    { id: "msg", label: "رسائل وخطابات", sys: "اكتب رسائل وخطابات رسمية أو رسائل لأولياء الأمور بأسلوب لبق ومختصر، واترك أماكن للأسماء بين أقواس [ ]." },
+    { id: "explain", label: "شرح للطالب", sys: "اشرح المفاهيم بأسلوب مبسط يناسب طالب المرحلة المتوسطة أو الثانوية، مع أمثلة من الحياة." },
+    { id: "activity", label: "أنشطة ومبادرات", sys: "اقترح أنشطة ومبادرات وفعاليات مدرسية عملية، مع الأهداف والخطوات والمواد اللازمة." }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const store = {
+    get: k => { try { return localStorage.getItem("musaid." + k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem("musaid." + k, v); } catch {} },
+    del: k => { try { localStorage.removeItem("musaid." + k); } catch {} }
+  };
+
+  let provider = store.get("provider") || "gemini";
+  let mode = store.get("mode") || "free";
+  let history = [];
+  let busy = false;
+
+  // ---- settings UI
+  for (const [id, p] of Object.entries(PROVIDERS)) $("prov").add(new Option(p.name, id));
+  $("prov").value = provider;
+
+  function keyFor(p) { return store.get("key." + p) || ""; }
+  function modelFor(p) { return store.get("model." + p) || PROVIDERS[p].defaultModel; }
+
+  function fillModels(list, selected) {
+    const sel = $("model"); sel.innerHTML = "";
+    const all = Array.from(new Set([selected, ...list].filter(Boolean)));
+    for (const m of all) sel.add(new Option(m, m));
+    sel.value = selected;
+  }
+  function loadProviderUI() {
+    const p = $("prov").value;
+    $("provNote").innerHTML = PROVIDERS[p].note;
+    $("key").value = keyFor(p);
+    fillModels([], modelFor(p));
+    $("modelNote").textContent = "";
+  }
+  $("prov").onchange = loadProviderUI;
+  $("showKey").onclick = () => {
+    const k = $("key"); const hide = k.type === "text";
+    k.type = hide ? "password" : "text"; $("showKey").textContent = hide ? "إظهار" : "إخفاء";
+  };
+  $("loadModels").onclick = async () => {
+    const p = $("prov").value, key = $("key").value.trim();
+    $("modelNote").textContent = "جارٍ جلب النماذج…";
+    try {
+      const list = await PROVIDERS[p].models(key);
+      fillModels(list, $("model").value);
+      $("modelNote").textContent = "عدد النماذج المتاحة: " + list.length;
+    } catch (e) { $("modelNote").textContent = "تعذّر جلب القائمة: " + e.message; }
+  };
+  $("save").onclick = () => {
+    const p = $("prov").value;
+    provider = p; store.set("provider", p);
+    const key = $("key").value.trim();
+    if (key) store.set("key." + p, key); else store.del("key." + p);
+    store.set("model." + p, $("model").value);
+    $("settings").hidden = true;
+    renderEmpty();
+  };
+  $("forget").onclick = () => {
+    store.del("key." + $("prov").value); $("key").value = "";
+    $("modelNote").textContent = "حُذف المفتاح من هذا الجهاز.";
+  };
+  $("setBtn").onclick = () => { $("settings").hidden = !$("settings").hidden; if (!$("settings").hidden) loadProviderUI(); };
+  $("newBtn").onclick = () => { history = []; $("log").innerHTML = ""; renderEmpty(); };
+
+  // ---- modes
+  for (const m of MODES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = m.label; b.dataset.id = m.id;
+    b.onclick = () => { mode = m.id; store.set("mode", mode); syncModes(); };
+    $("modes").append(b);
+  }
+  function syncModes() { for (const b of $("modes").children) b.setAttribute("aria-pressed", b.dataset.id === mode); }
+  syncModes();
+
+  // ---- rendering
+  function esc(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function inline(s) {
+    return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  }
+  function md(src) {
+    const parts = src.split(/```[^\n]*\n?([\s\S]*?)```/g);
+    let out = "";
+    parts.forEach((part, i) => {
+      if (i % 2) { out += "<pre><code>" + esc(part) + "</code></pre>"; return; }
+      let list = null;
+      const close = () => { if (list) { out += "</" + list + ">"; list = null; } };
+      for (const raw of esc(part).split("\n")) {
+        const line = raw.trimEnd();
+        let m;
+        if (!line.trim()) { close(); continue; }
+        if ((m = line.match(/^\s*#{1,4}\s+(.*)/))) { close(); out += "<h3>" + inline(m[1]) + "</h3>"; }
+        else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += "<li>" + inline(m[1]) + "</li>"; }
+        else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += "<li>" + inline(m[1]) + "</li>"; }
+        else { close(); out += "<p>" + inline(line) + "</p>"; }
+      }
+      close();
+    });
+    return out;
+  }
+  function add(role, text) {
+    $("log").querySelector(".empty")?.remove();
+    const d = document.createElement("div");
+    d.className = "msg " + role;
+    if (role === "bot") {
+      d.innerHTML = md(text);
+      const c = document.createElement("button");
+      c.className = "copy"; c.type = "button"; c.textContent = "نسخ";
+      c.onclick = () => navigator.clipboard?.writeText(text).then(() => { c.textContent = "نُسخ ✓"; setTimeout(() => c.textContent = "نسخ", 1500); });
+      d.append(c);
+    } else d.textContent = text;
+    $("log").append(d);
+    $("log").scrollTop = $("log").scrollHeight;
+    return d;
+  }
+  function renderEmpty() {
+    if (history.length) return;
+    const has = !!keyFor(provider);
+    $("log").innerHTML = '<div class="empty">' + (has
+      ? "<p>اختر نوع المساعدة من الأعلى، ثم اكتب طلبك.</p><p class=\"note\">المزوّد الحالي: " + esc(PROVIDERS[provider].name) + " — " + esc(modelFor(provider)) + "</p>"
+      : "<p>للبدء، افتح <strong>الإعدادات</strong> واختر مزوّدًا مجانيًا، ثم الصق مفتاح الـ API الخاص بك.</p>") + "</div>";
+  }
+
+  // ---- API calls
+  async function errText(r) {
+    let t = ""; try { const j = await r.json(); t = j.error?.message || j.error?.metadata?.raw || JSON.stringify(j.error || j); } catch { t = r.statusText; }
+    if (r.status === 401 || r.status === 403) return "المفتاح غير صحيح أو لا يملك صلاحية (" + t + ")";
+    if (r.status === 429) return "تم تجاوز الحد المجاني للطلبات، انتظر قليلًا أو جرّب نموذجًا آخر (" + t + ")";
+    return r.status + ": " + t;
+  }
+  async function ask(system) {
+    const p = PROVIDERS[provider], key = keyFor(provider), model = modelFor(provider);
+    if (p.kind === "gemini") {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: history.map(h => ({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: h.content }] }))
+        })
+      });
+      if (!r.ok) throw new Error(await errText(r));
+      const j = await r.json();
+      const text = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+      if (!text) throw new Error("لم يُرجع النموذج ردًا" + (j.candidates?.[0]?.finishReason ? " (" + j.candidates[0].finishReason + ")" : ""));
+      return text;
+    }
+    const headers = { "Content-Type": "application/json", Authorization: "Bearer " + key };
+    if (provider === "openrouter") headers["X-Title"] = "Jawfa School Assistant";
+    const r = await fetch(p.url, {
+      method: "POST", headers,
+      body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...history] })
+    });
+    if (!r.ok) throw new Error(await errText(r));
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message || "خطأ من المزوّد");
+    const text = j.choices?.[0]?.message?.content;
+    if (!text) throw new Error("لم يُرجع النموذج ردًا");
+    return text;
+  }
+
+  // ---- composer
+  const input = $("input");
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("form").requestSubmit(); } });
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    if (!keyFor(provider)) { $("settings").hidden = false; loadProviderUI(); $("key").focus(); return; }
+    busy = true; $("send").disabled = true;
+    input.value = ""; input.style.height = "auto";
+    add("user", text);
+    history.push({ role: "user", content: text });
+    const wait = add("bot", ""); wait.innerHTML = '<span class="dots">يكتب</span>';
+    const m = MODES.find(x => x.id === mode);
+    try {
+      const reply = await ask(BASE + (m && m.sys ? "\n" + m.sys : ""));
+      wait.remove();
+      history.push({ role: "assistant", content: reply });
+      add("bot", reply);
+    } catch (err) {
+      wait.remove();
+      history.pop();
+      const d = add("err", "تعذّر الحصول على رد: " + (err.message === "Failed to fetch" ? "تحقق من الاتصال بالإنترنت" : err.message));
+      input.value = text;
+    } finally { busy = false; $("send").disabled = false; input.focus(); }
+  };
+
+  renderEmpty();
+  if (!keyFor(provider)) { $("settings").hidden = false; loadProviderUI(); }
+})();
+</script>
+</body>
+</html>

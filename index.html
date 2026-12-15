@@ -854,6 +854,12 @@ details.ap-card[open]>summary{margin-bottom:10px}
     <a class="hp-cover" href="#values" aria-label="فتح صفحة مشروع ترسيخ القيم وتعزيز الهوية الوطنية"></a>
   </section>
 
+  <section class="panel hp-card" aria-labelledby="aiHomeT">
+    <h2 id="aiHomeT">المساعد الذكي</h2>
+    <div class="evhome"><p>مساعد بالذكاء الاصطناعي لتحضير الدروس، وإعداد الأسئلة والاختبارات، وكتابة الرسائل والخطابات، واقتراح الأنشطة. يعمل بمفتاح مجاني يُدخله كل مستخدم في الإعدادات ويُحفظ في جهازه فقط.</p><span class="hp-go" aria-hidden="true">←</span></div>
+    <a class="hp-cover" href="musaid.html" target="_blank" rel="noopener" aria-label="فتح صفحة المساعد الذكي"></a>
+  </section>
+
   <section class="panel" aria-labelledby="filesTitle">
     <h2 id="filesTitle">ملفات البرامج</h2>
     <div class="files" id="filesList"></div>
@@ -3120,7 +3126,7 @@ function apHome(){const c=counts(),n=INDS.length,S=fuSteps(),F=fuItems();
    <section class="ap-card"><h2>المجالات</h2>${DOMAINS.map(d=>{const l=INDS.filter(i=>i.dom===d.no),x=fuSteps(l),dn=l.filter(i=>st(i.code)==="done").length;
      return `<button type="button" class="ap-row" data-apdom="${d.no}"><span class="tx"><b>${d.name}</b><small>${dn} من ${l.length} مكتمل · الخطوات ${x.p}%</small><div class="ap-pb"><i style="width:${x.p}%"></i></div></span><span class="chev">‹</span></button>`}).join("")}</section>`}
 function apHomeSecs(){const P=[...document.querySelectorAll("#homeView section.panel")].map(p=>{const a=p.querySelector("a.hp-cover"),h=p.querySelector("h2"),d=p.querySelector(".evhome p");return a&&h?{h:a.getAttribute("href"),t:h.textContent.trim(),d:d?d.textContent.trim():""}:null}).filter(Boolean);
-  if(!P.length) return "";const IC={"#swot":"🔲","#improve":"📈","#events":"📅","#nafes":"📊","#initiatives":"🏆","#values":"🇸🇦","#risks":"⚠️"};
+  if(!P.length) return "";const IC={"#swot":"🔲","#improve":"📈","#events":"📅","#nafes":"📊","#initiatives":"🏆","#values":"🇸🇦","#risks":"⚠️","musaid.html":"🤖"};
   return `<section class="ap-card"><h2>أقسام الخطة</h2>${P.map(x=>`<a class="ap-row" href="${x.h}"><span class="tx"><b>${IC[x.h]||"📄"} ${x.t}</b><small>${x.d.length>90?x.d.slice(0,90)+"…":x.d}</small></span><span class="chev">‹</span></a>`).join("")}</section>`}
 function apReps(){const seen=new Set(),G=[];
   document.querySelectorAll("#homeView .reports .rep-group").forEach(g=>{const h=g.querySelector("h3"),L=[];g.querySelectorAll("[data-pv]").forEach(b=>{const k=b.dataset.pv;if(seen.has(k)) return;seen.add(k);const row=b.closest(".rep-row,.rep-item,.rep-card,div");const nm=row&&row.querySelector(".rep-name strong");L.push([k,nm?nm.textContent.trim():repLabel(k)])});if(L.length) G.push([h?h.textContent.trim():"",L])});
