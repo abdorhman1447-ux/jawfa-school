@@ -94,7 +94,7 @@ const MUSIC: {f: string; t: number; end: number; vol: number}[] = [
 
 /* ----------------------------- props ----------------------------- */
 const COFFEE = '#c99a45';
-const Finjan: React.FC<{x: number; y: number; s?: number; fill?: number; rot?: number; steam?: number; frame?: number}> = ({x, y, s = 1, fill = 0, rot = 0, steam = 0, frame = 0}) => (
+export const Finjan: React.FC<{x: number; y: number; s?: number; fill?: number; rot?: number; steam?: number; frame?: number}> = ({x, y, s = 1, fill = 0, rot = 0, steam = 0, frame = 0}) => (
   // (x,y) = centre of the cup's base
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
     {steam > 0.02 && [0, 1, 2].map((i) => {
@@ -315,7 +315,7 @@ const Corridor: React.FC<{off: number; frame: number; speed: number}> = ({off, f
 };
 
 /* ----------------------------- emotes ----------------------------- */
-const Bulb: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
+export const Bulb: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
   <g transform={`translate(${x} ${y}) scale(${p})`}>
     {Array.from({length: 8}).map((_, i) => {
       const a = (i / 8) * Math.PI * 2, r0 = 78, r1 = 104 + 8 * Math.sin(frame / 3);
@@ -326,7 +326,7 @@ const Bulb: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y,
     <path d="M -14 22 L -6 -8 L 0 14 L 6 -8 L 14 22" stroke="#e0a020" strokeWidth={5} fill="none" strokeLinejoin="round" />
   </g>
 );
-const QMark: React.FC<{x: number; y: number; p: number; frame: number; n?: number}> = ({x, y, p, frame, n = 1}) => p <= 0.01 ? null : (
+export const QMark: React.FC<{x: number; y: number; p: number; frame: number; n?: number}> = ({x, y, p, frame, n = 1}) => p <= 0.01 ? null : (
   <g transform={`translate(${x} ${y}) scale(${p})`}>
     {Array.from({length: n}).map((_, i) => (
       <g key={i} transform={`translate(${(i - (n - 1) / 2) * 70} ${Math.sin(frame / 4 + i) * 8}) rotate(${Math.sin(frame / 5 + i) * 10})`}>
@@ -337,13 +337,13 @@ const QMark: React.FC<{x: number; y: number; p: number; frame: number; n?: numbe
     ))}
   </g>
 );
-const Heart: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
+export const Heart: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
   <g transform={`translate(${x} ${y - (1 - p) * 30}) scale(${p * (0.9 + 0.12 * Math.abs(Math.sin(frame / 3)))})`}>
     <path d="M 0 30 C -70 -20, -40 -70, 0 -36 C 40 -70, 70 -20, 0 30 Z" fill="#ff4d6d" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
     <ellipse cx={-22} cy={-30} rx={10} ry={6} fill="#ffffff" opacity={0.7} transform="rotate(-30 -22 -30)" />
   </g>
 );
-const Jitter: React.FC<{x: number; y: number; amt: number; frame: number; r?: number}> = ({x, y, amt, frame, r = 170}) => amt <= 0.02 ? null : (
+export const Jitter: React.FC<{x: number; y: number; amt: number; frame: number; r?: number}> = ({x, y, amt, frame, r = 170}) => amt <= 0.02 ? null : (
   <g opacity={Math.min(1, amt * 1.4)} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round">
     {[-1, 1].map((side) => [0, 1].map((j) => {
       const fx = x + side * (r + j * 34), fy = y - 40 + j * 70 + (frame % 2) * 6;
@@ -360,13 +360,13 @@ const EarSteam: React.FC<{x: number; y: number; amt: number; frame: number; w?: 
     }))}
   </g>
 );
-const Sweat: React.FC<{x: number; y: number; p: number}> = ({x, y, p}) => p <= 0.01 ? null : (
+export const Sweat: React.FC<{x: number; y: number; p: number}> = ({x, y, p}) => p <= 0.01 ? null : (
   <g transform={`translate(${x} ${y}) scale(${p})`}>
     <path d="M 0 -40 C -26 -4, -22 22, 0 22 C 22 22, 26 -4, 0 -40 Z" fill="#7cc6ff" stroke={INK} strokeWidth={6} />
     <ellipse cx={-6} cy={4} rx={5} ry={8} fill="#ffffff" opacity={0.7} />
   </g>
 );
-const DizzyStars: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
+export const DizzyStars: React.FC<{x: number; y: number; p: number; frame: number}> = ({x, y, p, frame}) => p <= 0.01 ? null : (
   <g opacity={p}>
     {[0, 1, 2].map((i) => {
       const a = frame / 5 + (i * Math.PI * 2) / 3;
@@ -377,7 +377,7 @@ const DizzyStars: React.FC<{x: number; y: number; p: number; frame: number}> = (
   </g>
 );
 /* curved motion arcs around something being shaken */
-const ShakeArcs: React.FC<{x: number; y: number; p: number; frame: number; r?: number}> = ({x, y, p, frame, r = 70}) => p <= 0.01 ? null : (
+export const ShakeArcs: React.FC<{x: number; y: number; p: number; frame: number; r?: number}> = ({x, y, p, frame, r = 70}) => p <= 0.01 ? null : (
   <g stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" opacity={p}>
     {[-1, 1].map((side) => [0, 1].map((j) => {
       const rr = r + j * 26 + (frame % 3) * 3;
@@ -385,7 +385,7 @@ const ShakeArcs: React.FC<{x: number; y: number; p: number; frame: number; r?: n
     }))}
   </g>
 );
-const Poof: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => k <= 0 || k >= 1 ? null : (
+export const Poof: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => k <= 0 || k >= 1 ? null : (
   <g opacity={1 - k}>
     {Array.from({length: 9}).map((_, i) => {
       const a = (i / 9) * Math.PI * 2;
