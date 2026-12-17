@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البئر المقفلة — الحلقة 2: العم عايض</title>
+<style>
+@font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Amiri;src:url(fonts/amiri-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Kufi;src:url(fonts/reemkufi.woff2) format('woff2');font-weight:400 700}
+html,body{margin:0;background:#000;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{height:100vh;width:auto;aspect-ratio:9/16;display:block}
+#ui{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;font-family:sans-serif}
+#ui button{background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui"><button id="play">تشغيل</button></div>
+<script src="lib.js"></script>
+<script>
+'use strict';
+DURATION = 70;
+
+/* ---------- episode 2 props & characters ---------- */
+function drawDallah(g, x, y, s, ang = 0) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+  const br = g.createLinearGradient(-60, 0, 60, 0); br.addColorStop(0, '#6e4a1c'); br.addColorStop(0.4, '#f0c66a'); br.addColorStop(1, '#5a3a12');
+  g.fillStyle = br;
+  g.beginPath(); g.moveTo(-60, 60); g.quadraticCurveTo(-70, 10, -36, -10); g.lineTo(-20, -60); g.quadraticCurveTo(0, -78, 20, -60); g.lineTo(36, -10); g.quadraticCurveTo(70, 10, 60, 60); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(0, -84, 14, 22, 0, 0, 7); g.fill();
+  g.strokeStyle = br; g.lineWidth = 10; g.beginPath(); g.moveTo(-40, 0); g.quadraticCurveTo(-110, -40, -100, -110); g.stroke();
+  g.lineWidth = 7; g.beginPath(); g.moveTo(40, -40); g.quadraticCurveTo(90, -10, 50, 40); g.stroke();
+  g.restore();
+}
+function drawFinjan(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = '#efe9df'; g.beginPath(); g.moveTo(-26, -30); g.lineTo(26, -30); g.quadraticCurveTo(22, 4, 12, 8); g.lineTo(-12, 8); g.quadraticCurveTo(-22, 4, -26, -30); g.fill();
+  g.strokeStyle = '#2f6a8a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-24, -22); g.lineTo(24, -22); g.stroke();
+  g.fillStyle = '#7a5a22'; g.beginPath(); g.ellipse(0, -30, 26, 6, 0, 0, 7); g.fill();
+  g.restore();
+}
+function steam(g, x, y, t, a = 0.35, h = 260) {
+  g.save();
+  for (let k = 0; k < 5; k++) {
+    const ph = (t * 0.35 + k / 5) % 1, yy = y - ph * h, xx = x + Math.sin(t * 1.3 + k * 2 + ph * 5) * 26 * ph;
+    const rr = 20 + ph * 60; g.globalAlpha = a * Math.sin(ph * Math.PI);
+    g.drawImage(TEX.fogDay, xx - rr, yy - rr, rr * 2, rr * 2);
+  }
+  g.restore();
+}
+function sunSky(g, warm = 1) {
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, `rgb(${120 + 60 * warm},${150 + 30 * warm},${185})`); sky.addColorStop(0.45, `rgb(${235},${200 + 10 * warm},${150})`); sky.addColorStop(1, '#8c8a78');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+}
+// elderly man in side profile (facing left), seated or standing, white shemagh, grey jacket, grey beard. backlit.
+function drawUncleSide(g, x, y, s, t, o = {}) {
+  const { seated = true, pour = 0, rim = 1 } = o;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const dark = '#1b1d22';
+  g.fillStyle = dark;
+  if (seated) {
+    // legs folded on bench
+    g.beginPath(); g.moveTo(-150, -40); g.lineTo(40, -40); g.quadraticCurveTo(70, -60, 60, -130); g.lineTo(-120, -130); g.quadraticCurveTo(-170, -110, -150, -40); g.fill();
+  } else {
+    g.beginPath(); g.moveTo(-50, 0); g.lineTo(60, 0); g.lineTo(55, -200); g.lineTo(-45, -200); g.fill();
+  }
+  const by = seated ? -130 : -200;
+  // torso (thobe + grey jacket), slight stoop
+  g.beginPath(); g.moveTo(-60, by); g.lineTo(70, by); g.quadraticCurveTo(80, by - 120, 40, by - 200); g.quadraticCurveTo(-10, by - 225, -50, by - 190); g.quadraticCurveTo(-80, by - 100, -60, by); g.fill();
+  // head + white shemagh hanging behind (to the right since facing left)
+  const hx = -20, hy = by - 250;
+  g.beginPath(); g.ellipse(hx, hy, 46, 54, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(hx - 40, hy - 40); g.quadraticCurveTo(hx + 10, hy - 85, hx + 55, hy - 30); g.quadraticCurveTo(hx + 95, hy + 60, hx + 85, hy + 150); g.lineTo(hx + 40, hy + 90); g.lineTo(hx + 30, hy); g.fill();
+  // beard + nose profile
+  g.beginPath(); g.moveTo(hx - 44, hy - 4); g.lineTo(hx - 62, hy + 10); g.lineTo(hx - 46, hy + 18); g.quadraticCurveTo(hx - 60, hy + 70, hx - 20, hy + 82); g.quadraticCurveTo(hx + 10, hy + 70, hx + 20, hy + 40); g.fill();
+  // agal
+  g.strokeStyle = '#000'; g.lineWidth = 9; g.beginPath(); g.ellipse(hx + 4, hy - 46, 46, 9, 0.12, 0, 7); g.stroke();
+  // arm with dallah (pouring)
+  const ax = -110 - pour * 20, ay = by - 130 - pour * 30;
+  g.strokeStyle = dark; g.lineWidth = 34; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(10, by - 170); g.quadraticCurveTo(-60, by - 120, ax, ay); g.stroke();
+  // rim light from the sun behind (right side)
+  if (rim) {
+    g.strokeStyle = `rgba(255,214,150,${0.75 * rim})`; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx + 55, hy - 30); g.quadraticCurveTo(hx + 95, hy + 60, hx + 85, hy + 150); g.stroke();
+    g.beginPath(); g.moveTo(70, by); g.quadraticCurveTo(80, by - 120, 40, by - 200); g.stroke();
+    g.beginPath(); g.moveTo(hx - 40, hy - 40); g.quadraticCurveTo(hx + 10, hy - 85, hx + 55, hy - 30); g.stroke();
+  }
+  g.restore();
+  return [x + ax * s, y + ay * s];
+}
+// elderly man walking away with a cane (from behind)
+function drawUncleBack(g, x, y, s, t) {
+  const step = Math.sin(t * 2.6);
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, 0, 110, 18, 0, 0, 7); g.fill();
+  const th = g.createLinearGradient(-90, 0, 90, 0); th.addColorStop(0, '#9aa0a8'); th.addColorStop(1, '#e6e2da');
+  g.fillStyle = th; g.beginPath(); g.moveTo(-66, 0); g.lineTo(66, 0); g.lineTo(80, -170); g.lineTo(-80, -170); g.fill();
+  g.fillStyle = '#5c6066'; g.beginPath(); g.moveTo(-82, -160); g.lineTo(82, -160); g.lineTo(90, -300); g.quadraticCurveTo(0, -330, -92, -296); g.fill();
+  // white shemagh
+  g.fillStyle = '#eeebe6'; g.beginPath(); g.moveTo(-46, -400); g.quadraticCurveTo(0, -425, 46, -400); g.quadraticCurveTo(78, -340, 96, -296); g.quadraticCurveTo(30, -280, 0, -230); g.quadraticCurveTo(-30, -280, -96, -296); g.quadraticCurveTo(-78, -340, -46, -400); g.fill();
+  g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-100, -420, 60, 200);
+  g.strokeStyle = '#0c0c0c'; g.lineWidth = 8; g.beginPath(); g.ellipse(0, -398, 46, 10, 0, 0, 7); g.stroke();
+  // cane on right side
+  g.strokeStyle = '#3a2412'; g.lineWidth = 10; g.beginPath(); g.moveTo(112, -190); g.lineTo(130 + step * 12, 0); g.stroke();
+  g.beginPath(); g.arc(98, -195, 16, Math.PI * 1.1, 0.1); g.stroke();
+  g.fillStyle = '#5c6066'; g.beginPath(); g.moveTo(80, -290); g.quadraticCurveTo(118, -250, 114, -190); g.lineTo(96, -192); g.lineTo(70, -260); g.fill();
+  g.restore();
+}
+// Fahd: 10-year-old, light brown thobe, white cap
+function drawBoyPeek(g, x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const bob = Math.sin(t * 2) * 4;
+  g.translate(0, bob);
+  // head top
+  const sk = g.createLinearGradient(-120, -150, 120, 50); sk.addColorStop(0, '#c48f66'); sk.addColorStop(1, '#8a5a3c');
+  g.fillStyle = sk; g.beginPath(); g.ellipse(0, 0, 135, 150, 0, Math.PI, 0); g.lineTo(135, 80); g.lineTo(-135, 80); g.fill();
+  // ears
+  g.beginPath(); g.ellipse(-138, 30, 20, 30, 0, 0, 7); g.ellipse(138, 30, 20, 30, 0, 0, 7); g.fill();
+  // white cap (taqiyah) with embroidery
+  g.fillStyle = '#f3f0ea'; g.beginPath(); g.ellipse(0, -60, 140, 100, 0, Math.PI, 0); g.lineTo(140, -42); g.quadraticCurveTo(0, -20, -140, -42); g.fill();
+  g.strokeStyle = 'rgba(160,150,130,0.6)'; g.lineWidth = 3;
+  for (let i = -4; i <= 4; i++) { g.beginPath(); g.arc(i * 28, -60, 8, 0, 7); g.stroke(); }
+  // eyebrows
+  g.strokeStyle = '#1d120b'; g.lineWidth = 10; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-86, -6); g.quadraticCurveTo(-55, -22, -24, -10); g.stroke();
+  g.beginPath(); g.moveTo(86, -10); g.quadraticCurveTo(55, -28, 24, -14); g.stroke();
+  // eyes: looking sideways, mischievous (smiling lower lids)
+  const look = Math.sin(t * 0.9) * 8, blink = (t % 3.1) < 0.12 ? 0.1 : 1;
+  for (const ex of [-55, 55]) {
+    g.fillStyle = '#f7f2ea'; g.beginPath(); g.ellipse(ex, 34, 30, 22 * blink, 0, 0, 7); g.fill();
+    g.fillStyle = '#2a170c'; g.beginPath(); g.arc(ex + look, 36, 15 * Math.min(1, blink + 0.3), 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + look + 5, 30, 5, 0, 7); g.fill();
+    g.strokeStyle = '#7a4a30'; g.lineWidth = 6; g.beginPath(); g.ellipse(ex, 50, 30, 12, 0, 0.15, Math.PI - 0.15); g.stroke();
+  }
+  g.restore();
+}
+function drawBoySmall(g, x, y, s, t, run = 0) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const ph = t * 9 * run, lg = Math.sin(ph) * 22 * run;
+  g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(0, 0, 60, 10, 0, 0, 7); g.fill();
+  g.fillStyle = '#5a3a24'; g.fillRect(-20 + lg, -50, 16, 50); g.fillRect(6 - lg, -50, 16, 50);
+  g.fillStyle = '#b89b72'; g.beginPath(); g.moveTo(-42, -40); g.lineTo(42, -40); g.lineTo(36, -210); g.lineTo(-36, -210); g.fill();
+  g.strokeStyle = '#b89b72'; g.lineWidth = 18; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-30, -190); g.lineTo(-50 - lg, -120); g.moveTo(30, -190); g.lineTo(50 + lg, -120); g.stroke();
+  g.fillStyle = '#9a6848'; g.beginPath(); g.arc(0, -245, 38, 0, 7); g.fill();
+  g.fillStyle = '#f3f0ea'; g.beginPath(); g.ellipse(0, -262, 38, 26, 0, Math.PI, 0); g.fill();
+  g.restore();
+}
+function drawKey(g, x, y, s, ang, t, glint = 0) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+  const br = g.createLinearGradient(0, -120, 0, 120); br.addColorStop(0, '#f5d27a'); br.addColorStop(0.5, '#a8772e'); br.addColorStop(1, '#5c3c12');
+  g.fillStyle = br; g.strokeStyle = '#3a240a'; g.lineWidth = 4;
+  // shaft
+  g.beginPath(); g.rect(0, -16, 520, 32); g.fill(); g.stroke();
+  // bit (teeth)
+  g.beginPath(); g.moveTo(430, 16); g.lineTo(430, 110); g.lineTo(470, 110); g.lineTo(470, 70); g.lineTo(500, 70); g.lineTo(500, 110); g.lineTo(520, 110); g.lineTo(520, 16); g.closePath(); g.fill(); g.stroke();
+  // bow (head): ring with crescent over star
+  g.beginPath(); g.arc(-90, 0, 120, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#3a240a'; g.beginPath(); g.arc(-90, 0, 76, 0, 7); g.fill();
+  g.fillStyle = br;
+  // crescent
+  g.beginPath(); g.arc(-90, -24, 38, 0, 7); g.fill();
+  g.fillStyle = '#3a240a'; g.beginPath(); g.arc(-74, -34, 32, 0, 7); g.fill();
+  // star
+  g.fillStyle = br; g.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 11 : 26, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(-90 + Math.cos(a) * r, 34 + Math.sin(a) * r); }
+  g.closePath(); g.fill();
+  if (glint > 0) { g.globalCompositeOperation = 'lighter'; glow(g, -100, -20, 120, '255,235,180', 0.6 * glint); g.globalCompositeOperation = 'source-over'; }
+  g.restore();
+}
+function drawHalfMap(g, x, y, s, ang) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+  const p = new Path2D(); p.moveTo(-260, -200); p.lineTo(60, -200);
+  const r = rng(77); for (let yy = -200; yy <= 200; yy += 20) p.lineTo(60 + (r() - 0.5) * 40, yy);
+  p.lineTo(-260, 200); p.closePath();
+  g.save(); g.clip(p); g.drawImage(TEX.paper, -280, -220, 400, 440); g.restore();
+  g.strokeStyle = 'rgba(110,70,30,0.7)'; g.lineWidth = 2; g.stroke(p);
+  g.strokeStyle = 'rgba(60,30,10,0.8)'; g.lineWidth = 4;
+  // contour lines (mountain) + dotted path + tunnel line running off the torn edge
+  for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(-140, -70, 90 - k * 20, 60 - k * 13, 0, 0, 7); g.stroke(); }
+  g.setLineDash([10, 12]); g.beginPath(); g.moveTo(-230, 160); g.quadraticCurveTo(-120, 60, -60, 40); g.quadraticCurveTo(0, 30, 70, 60); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.arc(-220, 150, 16, 0, 7); g.stroke();
+  g.restore();
+}
+function drawFort(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = '#2b2622';
+  g.beginPath(); g.moveTo(-170, 0); g.lineTo(-150, -260); g.lineTo(-60, -260); g.lineTo(-60, -340); g.lineTo(60, -340); g.lineTo(60, -230); g.lineTo(160, -230); g.lineTo(180, 0); g.fill();
+  for (let i = 0; i < 6; i++) { g.fillRect(-60 + i * 22, -360, 12, 22); }
+  g.fillStyle = '#0d0b0a'; for (const [wx, wy] of [[-110, -200], [-20, -290], [20, -290], [100, -170], [-20, -150]]) g.fillRect(wx, wy, 16, 34);
+  g.restore();
+}
+
+/* ---------- shots ---------- */
+const KNOCKS = [0.4, 1.25];
+const SHOTS = [
+  // 1: reminder of the well cover — quick cuts with black flashes, only two irregular knocks
+  { a: 0, b: 2.0, draw(g, lt, t) {
+    g.fillStyle = '#040609'; g.fillRect(0, 0, W, H);
+    const [dx, dy] = shakeAt(t, KNOCKS, 20);
+    const flash = (lt > 0.3 && lt < 0.4) || (lt > 1.15 && lt < 1.25) || lt > 1.85;
+    if (flash) return;
+    g.save(); g.translate(dx, dy);
+    if (lt < 0.8) drawWell(g, 540, 1020, 2.2, t, { lit: 0.9 }); else sceneLock(g, t, { zoom: 1.2, lightX: 80, lightY: 1250 });
+    g.restore(); vignette(g, 0.9);
+  }, grade: 'night' },
+
+  // 2: Salem from behind sitting at a small stone window at dawn; extinguished lantern on the sill
+  { a: 2.0, b: 6.0, draw(g, lt, t) {
+    g.drawImage(TEX.stone, -100, -100, 1300, 2150); g.fillStyle = 'rgba(8,14,28,0.6)'; g.fillRect(0, 0, W, H);
+    // window
+    const wx = 330, wy = 380, ww = 420, wh = 560;
+    const sky = g.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, '#5d7698'); sky.addColorStop(1, '#a9b6c4');
+    g.fillStyle = sky; g.fillRect(wx, wy, ww, wh);
+    g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+    g.fillStyle = '#3c4b5d'; g.beginPath(); g.moveTo(wx, wy + 420); for (let x = 0; x <= ww; x += 10) g.lineTo(wx + x, wy + 380 - fbm(x * 0.01, 4) * 120); g.lineTo(wx + ww, wy + wh); g.lineTo(wx, wy + wh); g.fill();
+    fogLayer(g, TEX.fogDay, t, 14, 0.5, wy + 200, 0.7, 400);
+    g.restore();
+    g.strokeStyle = '#1a140f'; g.lineWidth = 28; g.strokeRect(wx, wy, ww, wh);
+    g.fillStyle = '#2a2420'; g.fillRect(wx - 40, wy + wh, ww + 80, 40); // sill
+    drawLantern(g, wx + ww - 70, wy + wh - 30, 1.0, t, 0, 1);
+    // light spill
+    g.globalCompositeOperation = 'lighter'; glow(g, wx + ww / 2, wy + wh / 2, 800, '110,140,190', 0.25); g.globalCompositeOperation = 'source-over';
+    // Salem sitting on floor (from behind) — reuse standing figure, cropped low
+    drawManBack(g, 520, 2150, 1.75, t, { lantern: false, light: 0.2 });
+    vignette(g, 0.8);
+  }, grade: 'dawn' },
+
+  // 3: aerial sunrise over terraces, mist flowing between stone houses
+  { a: 6.0, b: 11.0, draw(g, lt, t) {
+    sunSky(g, 1);
+    const sunY = 640 - lt * 18;
+    glow(g, 760, sunY, 700, '255,210,140', 0.75); g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(760, sunY, 60, 0, 7); g.fill();
+    const ridges = [[620, '#7f8c8a', 120, 2], [800, '#5e6d62', 180, 3]];
+    for (const [base, col, amp, s] of ridges) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, base - fbm(x * 0.0025, s) * amp * 1.5); g.lineTo(W, H); g.fill(); }
+    fogLayer(g, TEX.fogDay, t, 16, 0.6, 600, 1.6, 600);
+    g.save(); g.translate(0, -lt * 20);
+    // terraces (green bands with stone walls)
+    for (let k = 0; k < 16; k++) {
+      const yy = 1000 + k * 70; g.fillStyle = k % 2 ? '#56693e' : '#61753f';
+      g.beginPath(); g.moveTo(-20, yy); for (let x = 0; x <= W + 20; x += 30) g.lineTo(x, yy + Math.sin(x * 0.004 + k * 0.7) * 30); g.lineTo(W + 20, yy + 80); g.lineTo(-20, yy + 80); g.fill();
+      g.strokeStyle = '#8b7f6c'; g.lineWidth = 7; g.beginPath(); for (let x = 0; x <= W + 20; x += 30) { const v = yy + Math.sin(x * 0.004 + k * 0.7) * 30; x ? g.lineTo(x, v) : g.moveTo(x, v); } g.stroke();
+    }
+    const r = rng(3);
+    for (const [hx, hy, hw, hh] of [[120, 1180, 140, 260], [300, 1130, 110, 200], [640, 1220, 170, 300], [860, 1160, 120, 220]]) drawHouse(g, hx, hy, hw, hh, true, null);
+    g.restore();
+    // warm sun wash, long rays
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) { const a = -0.2 + i * 0.12; g.fillStyle = 'rgba(255,220,160,0.05)'; g.beginPath(); g.moveTo(760, sunY); g.lineTo(760 - 1600 * Math.cos(a - 1.2), sunY + 1600 * Math.sin(a + 0.6)); g.lineTo(760 - 1600 * Math.cos(a - 1.12), sunY + 1600 * Math.sin(a + 0.68)); g.fill(); }
+    g.restore();
+    fogLayer(g, TEX.fogDay, t, -26, 0.55, 1050, 1.9, 900);
+    vignette(g, 0.45);
+  }, grade: 'day' },
+
+  // 4: Uncle Ayed seen from the side on a stone bench pouring coffee; sun behind him; steam
+  { a: 11.0, b: 16.0, draw(g, lt, t) {
+    sunSky(g, 1);
+    glow(g, 900, 760, 800, '255,220,150', 0.8);
+    g.fillStyle = '#7d8a7a'; g.beginPath(); g.moveTo(0, 1100); for (let x = 0; x <= W; x += 12) g.lineTo(x, 980 - fbm(x * 0.003, 6) * 160); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    fogLayer(g, TEX.fogDay, t, 10, 0.55, 800, 1.5, 600);
+    // house wall behind on the left
+    g.save(); g.beginPath(); g.rect(-20, 200, 380, 1300); g.clip(); g.drawImage(TEX.stone, -100, 150, 900, 1500); g.fillStyle = 'rgba(40,30,20,0.45)'; g.fillRect(-20, 200, 400, 1300); g.restore();
+    // stone bench
+    g.save(); g.beginPath(); g.rect(160, 1380, 820, 160); g.clip(); g.drawImage(TEX.stone, 100, 1300, 700, 700); g.fillStyle = 'rgba(30,25,20,0.5)'; g.fillRect(160, 1380, 820, 160); g.restore();
+    g.fillStyle = '#3a342e'; g.fillRect(150, 1370, 840, 22);
+    g.fillStyle = '#4a4339'; g.fillRect(0, 1540, W, 400);
+    const z = 1 + lt * 0.012;
+    g.save(); g.translate(560, 1380); g.scale(z, z); g.translate(-560, -1380);
+    const pour = 0.5 + 0.5 * Math.sin(clamp(lt / 4) * Math.PI);
+    const [hx, hy] = drawUncleSide(g, 660, 1380, 1.6, t, { pour });
+    drawDallah(g, hx - 20, hy + 40, 0.9, -0.5 - pour * 0.35);
+    // coffee stream to finjan held by other hand
+    const fx = 420, fy = 1330;
+    g.strokeStyle = `rgba(120,80,30,${0.8 * pour})`; g.lineWidth = 4; g.beginPath(); g.moveTo(hx - 110, hy - 40); g.quadraticCurveTo(fx - 10, fy - 140, fx, fy - 40); g.stroke();
+    drawFinjan(g, fx, fy, 1.4);
+    steam(g, fx, fy - 60, t, 0.45, 220);
+    g.restore();
+    vignette(g, 0.55);
+  }, grade: 'day' },
+
+  // 5: close — young hand (brown sleeve) offers the folded letter to an old, wrinkled hand
+  { a: 16.0, b: 20.0, draw(g, lt, t) {
+    g.fillStyle = '#6d6252'; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = 0.5; g.drawImage(TEX.stone, -200, -200, 1500, 2400); g.restore();
+    glow(g, 900, 400, 900, '255,220,160', 0.5);
+    const k = ease(lt, 0.2, 2.8);
+    const lx = lerp(1120, 640, k), ly = lerp(1200, 1000, k);
+    drawHand(g, lx + 230, ly + 20, -0.15, 1.3);
+    g.save(); g.translate(lx, ly); g.rotate(-0.1); g.drawImage(TEX.paper, -170, -100, 340, 200); g.strokeStyle = 'rgba(90,60,20,0.5)'; g.lineWidth = 3; g.strokeRect(-170, -100, 340, 200); g.restore();
+    // old hand from the left reaching in
+    const ok = ease(lt, 1.2, 3.4);
+    drawHand(g, lerp(-260, 300, ok), lerp(1150, 1060, ok), Math.PI + 0.1, 1.25, '#8f6a50', '#5c6066');
+    g.fillStyle = 'rgba(60,35,20,0.25)'; // wrinkle hints painted over
+    vignette(g, 0.6);
+  }, grade: 'day' },
+
+  // 6: extreme close — old hand holds the letter; trembling added here; cup & steam blurred behind
+  { a: 20.0, b: 26.0, draw(g, lt, t) {
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#d9b07a'); bg.addColorStop(1, '#5a4a38'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // blurred cup bokeh behind
+    g.save(); g.filter = 'blur(18px)'; drawFinjan(g, 780, 700, 4.2); g.restore();
+    steam(g, 780, 520, t, 0.35, 420);
+    glow(g, 900, 300, 900, '255,230,180', 0.55);
+    const tr = Math.sin(t * 31) * 3 + Math.sin(t * 47) * 2;
+    g.save(); g.translate(tr, tr * 0.6);
+    g.save(); g.translate(470, 1180); g.rotate(-0.08); g.drawImage(TEX.paper, -330, -230, 660, 460); g.strokeStyle = 'rgba(90,60,20,0.5)'; g.lineWidth = 3; g.strokeRect(-330, -230, 660, 460);
+    g.fillStyle = 'rgba(42,22,8,0.55)'; g.font = '400 52px Amiri'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText('البير اللي ورا البيت...', 0, -40); g.fillText('لا تفتحها.', 0, 40);
+    g.restore();
+    drawHand(g, 120, 1250, Math.PI + 0.25, 1.9, '#8f6a50', '#5c6066');
+    // wrinkles
+    g.strokeStyle = 'rgba(60,35,20,0.45)'; g.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-40 + i * 18, 1270 + (i % 3) * 14); g.quadraticCurveTo(-20 + i * 18, 1262 + (i % 3) * 14, 0 + i * 18, 1272 + (i % 3) * 14); g.stroke(); }
+    g.restore();
+    vignette(g, 0.6);
+  }, grade: 'day' },
+
+  // 7: the uncle in silhouette against the morning sun, looking away toward the well; eyes in shadow
+  { a: 26.0, b: 30.0, draw(g, lt, t) {
+    sunSky(g, 1.2);
+    glow(g, 620, 820, 900, '255,225,160', 1.0); g.fillStyle = '#fff7e6'; g.beginPath(); g.arc(620, 820, 90, 0, 7); g.fill();
+    fogLayer(g, TEX.fogDay, t, 12, 0.6, 700, 1.4, 900);
+    g.fillStyle = '#6a7466'; g.beginPath(); g.moveTo(0, 1500); for (let x = 0; x <= W; x += 12) g.lineTo(x, 1380 - fbm(x * 0.003, 9) * 140); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    drawUncleSide(g, 470 - lt * 4, 2250, 3.0, t, { seated: false, pour: -1.2, rim: 1 });
+    vignette(g, 0.5);
+  }, grade: 'day' },
+
+  // 8: uncle from behind, walking slowly with his cane into the dark doorway
+  { a: 30.0, b: 34.0, draw(g, lt, t) {
+    g.drawImage(TEX.stone, -100, -100, 1300, 2150); g.fillStyle = 'rgba(255,220,170,0.12)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#060504'; g.fillRect(360, 520, 360, 860); // doorway
+    g.fillStyle = 'rgba(235,225,205,0.8)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(340 + i * 68, 520); g.lineTo(374 + i * 68, 486); g.lineTo(408 + i * 68, 520); g.fill(); }
+    g.fillStyle = '#7a705f'; g.fillRect(0, 1380, W, 540);
+    const k = ease(lt, 0, 4.0);
+    drawUncleBack(g, 540, lerp(1880, 1420, k), lerp(1.45, 0.95, k), t);
+    // he fades into the darkness of the door
+    if (k > 0.75) { g.fillStyle = `rgba(6,5,4,${(k - 0.75) * 2.4})`; g.fillRect(360, 520, 360, 860); }
+    glow(g, 1000, 200, 900, '255,220,160', 0.35);
+    vignette(g, 0.55);
+  }, grade: 'day' },
+
+  // 9: closed carved door, dust floating in a sunbeam; the door has just slammed (shake)
+  { a: 34.0, b: 37.0, draw(g, lt, t) {
+    const [dx, dy] = shakeAt(t, [34.15], 14);
+    g.save(); g.translate(dx, dy);
+    g.drawImage(TEX.stone, -100, -100, 1300, 2150); g.fillStyle = 'rgba(30,22,15,0.35)'; g.fillRect(0, 0, W, H);
+    const door = new Path2D(); door.rect(260, 300, 560, 1320);
+    g.save(); g.clip(door); g.drawImage(TEX.wood, 260, 300, 560, 1320);
+    g.strokeStyle = 'rgba(25,12,5,0.8)'; g.lineWidth = 6;
+    for (let band = 0; band < 5; band++) { const yy = 400 + band * 260; for (let i = 0; i < 6; i++) { const ddx = 290 + i * 84; g.beginPath(); g.moveTo(ddx, yy); g.lineTo(ddx + 42, yy - 48); g.lineTo(ddx + 84, yy); g.lineTo(ddx + 42, yy + 48); g.closePath(); g.stroke(); } }
+    g.restore(); g.strokeStyle = '#1b130c'; g.lineWidth = 30; g.stroke(door);
+    g.restore();
+    // sunbeam with dust
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const beam = new Path2D(); beam.moveTo(1080, 0); beam.lineTo(1080, 260); beam.lineTo(120, 1920); beam.lineTo(-200, 1920); beam.closePath();
+    g.fillStyle = 'rgba(255,220,160,0.12)'; g.fill(beam);
+    g.clip(beam); const r = rng(19);
+    for (let i = 0; i < 160; i++) { const px = r() * W, py = (r() * H + t * 18 * (r() - 0.4)) % H; g.fillStyle = `rgba(255,230,190,${0.3 + 0.5 * r()})`; g.beginPath(); g.arc(px + Math.sin(t + i) * 12, py, 1 + r() * 2.5, 0, 7); g.fill(); }
+    g.restore();
+    vignette(g, 0.6);
+  }, grade: 'day' },
+
+  // 10: Fahd peeks over a low stone wall — only his eyes and the top of his face
+  { a: 37.0, b: 41.0, draw(g, lt, t) {
+    sunSky(g, 0.8);
+    fogLayer(g, TEX.fogDay, t, 10, 0.55, 500, 1.4, 700);
+    for (let k = 0; k < 8; k++) { const yy = 760 + k * 60; g.fillStyle = k % 2 ? '#62763f' : '#58693b'; g.fillRect(0, yy, W, 60); g.fillStyle = '#8b7f6c'; g.fillRect(0, yy, W, 8); }
+    g.save(); g.filter = 'blur(6px)'; drawHouse(g, 100, 980, 150, 260, true, null); drawHouse(g, 760, 940, 180, 300, true, null); g.restore();
+    const rise = ease(lt, 0.2, 1.4);
+    drawBoyPeek(g, 560, lerp(1450, 1170, rise), 1.55, t);
+    // wall in front
+    g.save(); g.beginPath(); g.rect(-20, 1300, W + 40, 700); g.clip(); g.drawImage(TEX.stone, -100, 1250, 1300, 1300); g.fillStyle = 'rgba(40,30,20,0.25)'; g.fillRect(0, 1300, W, 700); g.restore();
+    g.fillStyle = '#4c443a'; g.fillRect(-20, 1290, W + 40, 26);
+    vignette(g, 0.5);
+  }, grade: 'day' },
+
+  // 11: wide — Fahd runs along the terrace path toward Salem (from behind, foreground)
+  { a: 41.0, b: 46.0, draw(g, lt, t) {
+    sunSky(g, 0.8);
+    const rr = [[640, '#76857a', 150, 5], [820, '#5f6e5e', 200, 7]];
+    for (const [base, col, amp, s] of rr) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, base - fbm(x * 0.0025, s) * amp * 1.4); g.lineTo(W, H); g.fill(); }
+    fogLayer(g, TEX.fogDay, t, 12, 0.5, 600, 1.5, 600);
+    for (let k = 0; k < 14; k++) { const yy = 920 + k * 75; g.fillStyle = k % 2 ? '#5b6f3c' : '#647a42'; g.fillRect(0, yy, W, 75); g.fillStyle = '#8f826e'; g.fillRect(0, yy, W, 9); }
+    // path
+    g.strokeStyle = '#a39276'; g.lineWidth = 40; g.beginPath(); g.moveTo(860, 980); g.quadraticCurveTo(600, 1250, 470, 1900); g.stroke();
+    const k = ease(lt, 0.2, 4.8);
+    const bx = lerp(830, 560, k), by = lerp(1010, 1420, k);
+    drawBoySmall(g, bx, by, lerp(0.45, 0.95, k), t, 1);
+    drawManBack(g, 300, 2200, 1.7, t, { lantern: false, light: 0.4 });
+    vignette(g, 0.5);
+  }, grade: 'day' },
+
+  // 12: Salem and Fahd from behind, sitting before the open chest; side window light
+  { a: 46.0, b: 50.0, draw(g, lt, t) {
+    g.fillStyle = '#3a2f25'; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = 0.6; g.drawImage(TEX.stone, -100, -100, 1300, 1500); g.restore();
+    g.fillStyle = '#241a12'; g.fillRect(0, 1250, W, 700);
+    // side window light beam from the left
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const beam = new Path2D(); beam.moveTo(0, 300); beam.lineTo(0, 700); beam.lineTo(900, 1700); beam.lineTo(1080, 1500); beam.lineTo(1080, 1100); beam.closePath();
+    g.fillStyle = 'rgba(255,215,150,0.15)'; g.fill(beam); g.restore();
+    // chest
+    const cx0 = 280, cy0 = 980, cw = 520, ch = 320;
+    g.save(); g.beginPath(); g.rect(cx0, cy0, cw, ch); g.clip(); g.drawImage(TEX.wood, cx0, cy0, cw, ch * 1.4); g.restore();
+    g.strokeStyle = '#2d1a0c'; g.lineWidth = 16; g.strokeRect(cx0, cy0, cw, ch);
+    g.fillStyle = '#3a2614'; g.beginPath(); g.moveTo(cx0, cy0); g.lineTo(cx0 + cw, cy0); g.lineTo(cx0 + cw - 30, cy0 - 240); g.lineTo(cx0 + 30, cy0 - 240); g.fill();
+    // figures from behind on the floor
+    drawManBack(g, 380, 2050, 1.25, t, { lantern: false, light: 0.5 });
+    drawBoySmall(g, 760, 1880, 1.6, t, 0);
+    vignette(g, 0.65);
+  }, grade: 'warm' },
+
+  // 13: close — fingers knock the bottom of the chest: a hollow answer
+  { a: 50.0, b: 53.0, draw(g, lt, t) {
+    g.fillStyle = '#120c07'; g.fillRect(0, 0, W, H);
+    g.drawImage(TEX.wood, -100, 200, 1300, 1700); g.fillStyle = 'rgba(30,18,8,0.35)'; g.fillRect(0, 0, W, H);
+    const taps = [50.6, 51.0, 51.55];
+    let lift = 1; for (const k of taps) { const d = t - k; if (d > -0.18 && d < 0.12) lift = Math.min(lift, Math.abs(d < 0 ? d / 0.18 : d / 0.12)); }
+    drawHand(g, 520, 1000 - lift * 80, -1.35, 1.6);
+    const r = rng(5);
+    for (const k of taps) { const d = t - k; if (d < 0 || d > 1.2) continue; for (let i = 0; i < 30; i++) { const px = 420 + (r() - 0.5) * 300 + (r() - 0.5) * d * 200, py = 1150 - d * 100 * r(); g.fillStyle = `rgba(230,200,150,${(1 - d / 1.2) * 0.6})`; g.fillRect(px, py, 2, 2); } }
+    glow(g, 150, 300, 1000, '255,210,140', 0.3);
+    vignette(g, 0.7);
+  }, grade: 'warm' },
+
+  // 14: top-down — the false bottom lifted: an antique brass key and a torn half-map
+  { a: 53.0, b: 57.0, draw(g, lt, t) {
+    const z = 1 + lt * 0.035;
+    g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2);
+    g.drawImage(TEX.wood, -60, -60, 1200, 2040); g.fillStyle = 'rgba(20,12,6,0.55)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#0e0905'; g.fillRect(140, 520, 800, 900);
+    g.strokeStyle = '#2d1a0c'; g.lineWidth = 24; g.strokeRect(140, 520, 800, 900);
+    // lifted false bottom leaning
+    g.save(); g.translate(140, 520); g.rotate(-0.12); g.globalAlpha = 0.9; g.drawImage(TEX.wood, -40, -160, 840, 170); g.restore();
+    drawHalfMap(g, 470, 1080, 1.15, -0.06);
+    drawKey(g, 520, 1270, 0.6, 0.08, t, 0.3 + 0.3 * Math.sin(t * 2));
+    g.restore();
+    glow(g, 100, 600, 900, '255,215,150', 0.35);
+    vignette(g, 0.7);
+  }, grade: 'warm' },
+
+  // 15: close — the brass key held beside the rusty lock: far too big for the keyhole
+  { a: 57.0, b: 61.0, draw(g, lt, t) {
+    sceneLock(g, t, { zoom: 1.6, cx: W / 2 + 120, cy: H * 0.5, lightX: 900, lightY: 500, lightA: 1.4 });
+    g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,170,80,0.5)'; g.fillRect(0, 0, W, H); g.restore();
+    const k = ease(lt, 0.3, 2.0);
+    drawKey(g, lerp(1300, 760, k), 1160, 0.75, Math.PI, t, 0.4);
+    drawHand(g, lerp(1450, 920, k) + 140, 1160, -0.05, 1.2);
+    vignette(g, 0.6);
+  }, grade: 'warm' },
+
+  // 16: macro — key head turning slowly; crescent above star catches the light
+  { a: 61.0, b: 65.0, draw(g, lt, t) {
+    g.fillStyle = '#140d07'; g.fillRect(0, 0, W, H);
+    glow(g, 540, 900, 900, '255,190,110', 0.25);
+    const ang = -0.6 + lt * 0.22;
+    drawKey(g, 620, 960, 2.4, ang, t, ease(lt, 0.8, 1.8) * (1 - ease(lt, 3.0, 3.8)));
+    drawHand(g, 1000, 1350, -0.9, 1.5);
+    vignette(g, 0.75);
+  }, grade: 'warm' },
+
+  // 17: flash — the fortress on the mountain peak in sunset fog, slow push
+  { a: 65.0, b: 68.0, fout: 0.6, draw(g, lt, t) {
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#2b2c45'); sky.addColorStop(0.5, '#c0704a'); sky.addColorStop(1, '#3a2a2a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const z = 1 + lt * 0.05;
+    g.save(); g.translate(W / 2, 900); g.scale(z, z); g.translate(-W / 2, -900);
+    g.fillStyle = '#1c1a20'; g.beginPath(); g.moveTo(0, H); g.lineTo(0, 1500); g.lineTo(300, 1150); g.lineTo(470, 920); g.lineTo(620, 900); g.lineTo(780, 1100); g.lineTo(W, 1350); g.lineTo(W, H); g.fill();
+    drawFort(g, 545, 925, 1.1);
+    g.restore();
+    fogLayer(g, TEX.fogDay, t, 40, 0.45, 700, 1.6, 900);
+    vignette(g, 0.8);
+  }, grade: 'dusk' },
+
+  // 18: black — next episode
+  { a: 68.0, b: 70.0, draw(g, lt, t) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const a = ease(lt, 0.1, 0.7);
+    g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.direction = 'rtl';
+    g.fillStyle = '#c9b38a'; g.font = '500 40px Kufi'; g.fillText('الحلقة ٣', W / 2, H / 2 - 40);
+    g.fillStyle = '#efe6d6'; g.font = '700 84px Amiri'; g.fillText('الحصن', W / 2, H / 2 + 60);
+    g.restore();
+  }, grain: 0.04, grade: 'none' },
+];
+
+const SUBS = [
+  [2.6, 5.3, 'ما نمت... تلك الليلة.'],
+  [11.6, 15.2, 'العم عايض... صديق جدي من أيام الصبا.'],
+  [20.6, 24.4, 'جدك قفلها... سنة ألف وأربعمية...', 'u'],
+  [26.6, 29.0, 'انسَ الموضوع... يا ولدي.', 'u'],
+  [34.6, 37.0, 'أول مرة... أشوفه يخاف.'],
+  [41.6, 45.3, 'تبي تعرف عن البير؟ كل القرية تقول إنها مسكونة!', 'f'],
+  [46.3, 50.0, 'فهد... ولد الجيران، ولسانه أسرع من رجوله.'],
+  [53.5, 56.9, 'جدي ما كان يخبي شي... بدون سبب.'],
+  [57.5, 60.2, 'المفتاح... مو للبير...'],
+  [61.9, 64.6, 'هذا نفس النقش اللي على باب الحصن!', 'f'],
+];
+const SUB_COL = { u: '#d9e4ee', f: '#ffe39a' };
+
+function drawSubs(g, t) {
+  for (const [a, b, txt, who] of SUBS) {
+    if (t < a || t > b) continue;
+    const al = ease(t, a, a + 0.18) * (1 - ease(t, b - 0.2, b));
+    g.save(); g.globalAlpha = al; g.textAlign = 'center'; g.direction = 'rtl'; g.font = '700 58px Amiri';
+    const words = txt.split(' '), lines = []; let cur = '';
+    for (const w of words) { const test = cur ? cur + ' ' + w : w; if (g.measureText(test).width > 900 && cur) { lines.push(cur); cur = w; } else cur = test; }
+    lines.push(cur);
+    lines.forEach((ln, i) => {
+      const y = 1560 + i * 78;
+      g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineJoin = 'round'; g.strokeText(ln, W / 2, y);
+      g.fillStyle = SUB_COL[who] || '#ffffff'; g.fillText(ln, W / 2, y);
+    });
+    g.restore();
+  }
+}
+function drawTitle(g, t) {
+  const a = ease(t, 6.6, 7.6) * (1 - ease(t, 10.0, 10.8));
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.direction = 'rtl';
+  g.shadowColor = 'rgba(40,20,0,0.8)'; g.shadowBlur = 30;
+  g.fillStyle = '#fff8ea'; g.font = '700 150px Amiri'; g.fillText('البئر المقفلة', W / 2, 400);
+  g.fillStyle = '#5a3a14'; g.font = '500 44px Kufi'; g.shadowColor = 'rgba(255,240,210,0.8)'; g.fillText('الحلقة ٢ · العم عايض', W / 2, 490);
+  g.restore();
+}
+
+const GRADES = {
+  night: ['soft-light', 'rgba(30,60,110,0.35)'],
+  dawn: ['soft-light', 'rgba(60,90,150,0.4)'],
+  day: ['soft-light', 'rgba(120,140,110,0.25)'],
+  warm: ['soft-light', 'rgba(255,170,90,0.22)'],
+  dusk: ['soft-light', 'rgba(255,120,80,0.25)'],
+};
+
+function renderFrame(t) {
+  const s = SHOTS.find(s => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1];
+  const lt = t - s.a;
+  ctx.save();
+  ctx.translate(Math.sin(t * 3.1) * 1.2, Math.cos(t * 2.3) * 1.2);
+  s.draw(ctx, lt, t);
+  ctx.restore();
+  const gr = GRADES[s.grade];
+  if (gr) { ctx.save(); ctx.globalCompositeOperation = gr[0]; ctx.fillStyle = gr[1]; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  drawTitle(ctx, t);
+  drawSubs(ctx, t);
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = s.grain ?? 0.09;
+  ctx.drawImage(TEX.grain[Math.floor(t * FPS) % TEX.grain.length], 0, 0, W, H); ctx.restore();
+  let fade = 0;
+  if (s.fin) fade = Math.max(fade, 1 - clamp(lt / s.fin));
+  if (s.fout) fade = Math.max(fade, 1 - clamp((s.b - t) / s.fout));
+  if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+let ready = (async () => {
+  await Promise.all([document.fonts.load('700 60px Amiri'), document.fonts.load('400 60px Amiri'), document.fonts.load('500 40px Kufi')]);
+  buildTextures();
+  renderFrame(0);
+})();
+window.renderFrame = renderFrame;
+window.filmReady = ready;
+window.FILM = { W, H, FPS, DURATION };
+
+document.getElementById('play').onclick = async () => {
+  await ready;
+  const au = new Audio('ep2/mix.wav'); au.play().catch(() => {});
+  const t0 = performance.now();
+  const loop = () => { const t = au.currentTime || (performance.now() - t0) / 1000; renderFrame(Math.min(t, DURATION - 0.01)); if (t < DURATION) requestAnimationFrame(loop); };
+  loop();
+};
+</script>
+</body>
+</html>

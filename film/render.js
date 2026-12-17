@@ -3,15 +3,18 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
 (async () => {
-  const out = process.argv[2] || path.join(__dirname, 'البئر-المقفلة-الحلقة-1.mp4');
+  // usage: node render.js [page.html] [audio.wav] [out.mp4]
+  const page = process.argv[2] || 'episode1.html';
+  const audio = process.argv[3] || path.join(__dirname, 'audio', 'mix.wav');
+  const out = process.argv[4] || path.join(__dirname, 'البئر-المقفلة-الحلقة-1.mp4');
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => console.log('ERR', e.message));
-  await p.goto('file://' + path.join(__dirname, 'episode1.html'));
+  await p.goto('file://' + path.join(__dirname, page));
   await p.evaluate(() => window.filmReady);
   const { FPS, DURATION } = await p.evaluate(() => window.FILM);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-i', path.join(__dirname, 'audio', 'mix.wav'),
+    '-i', audio,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     '-c:a', 'aac', '-b:a', '256k', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const total = Math.round(FPS * DURATION);
