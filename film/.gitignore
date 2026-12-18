@@ -3,3 +3,4 @@ audio/mix_raw.wav
 audio/stem_*.wav
 __pycache__/
 ep2/mix_raw.wav
+lab/*.mp4
