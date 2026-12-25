@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>طريق العقبة</title>
+<meta name="claude:search" content="لعبة قيادة ثلاثية الأبعاد بالعربية: تقود حافلة محمّلة على طريق جبلي ضيق بلا حواجز، وتتفادى الشاحنات والصخور والإبل حتى تصل إلى القرية بحمولتها. عشر مراحل بين الصباح والضباب والمطر والليل. Arabic 3D mountain bus driving simulator game with cliffs, oncoming trucks and rooftop cargo, similar to extreme road bus simulators.">
+<meta name="theme-color" content="#0b6b45">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sign:#0b6b45;--deep:#063d2a;--amber:#ffb21c;--ink:#12211b;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sx:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#5d93b8;color:#fff;font:500 16px/1.5 Changa,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+h1,h2{margin:0;font-weight:800;line-height:1.1}
+.btn{min-height:54px;border-radius:12px;padding:0 24px;font-weight:800;font-size:21px;background:var(--amber);color:var(--ink);box-shadow:0 4px 0 #a86a00}
+.btn.alt{background:#fff;box-shadow:0 4px 0 #a9bdb3;font-size:18px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a00}
+.sign{background:var(--sign);border-radius:14px;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 4px #fff,0 6px 18px #0005}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--sign);font-size:22px;font-weight:700;z-index:9;transition:opacity .4s}
+#load.off{opacity:0;pointer-events:none}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(6vh + var(--st)) var(--sx) calc(14px + var(--sb));pointer-events:none;background:linear-gradient(#0b2a4a66,#0b2a4a00 34%)}
+#home header{text-align:center}#home h1{font-size:clamp(54px,15vw,104px);text-shadow:0 3px 0 #0b3a2a,0 10px 30px #0007}
+#home p{margin:6px 0 0;font-size:18px;text-shadow:0 1px 3px #000a}
+#board{pointer-events:auto;width:100%;max-width:860px;padding:18px;display:grid;gap:14px}
+#map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#map button{background:var(--deep);border-radius:10px;min-height:62px;font-weight:800;font-size:25px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#map button.now{background:#fff;color:var(--sign)}#map button:disabled{opacity:.5;cursor:default}
+#map i{display:flex;gap:3px}#map i b{width:9px;height:9px;border-radius:50%;background:#ffffff3d}#map i b.on{background:var(--amber)}#map .now i b{background:#0b6b4540}#map .now i b.on{background:#d98f00}
+@media(min-width:720px){#map{grid-template-columns:repeat(10,minmax(0,1fr))}#board{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + var(--st)) var(--sx) 0}
+#bar{display:flex;gap:8px;align-items:stretch;max-width:900px;margin:auto}
+#bar .sign{flex:1;padding:8px 14px 10px;display:grid;gap:5px}
+#row{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+#row span{white-space:nowrap}#row span:nth-child(2){color:var(--amber)}#row .late{color:#ffb3a6}
+@media(max-width:560px){#name{display:none}#row{font-size:18px}}
+#way{height:8px;border-radius:4px;background:var(--deep);position:relative;direction:rtl}#way i{position:absolute;inset-block:0;right:0;border-radius:4px;background:#fff}#way b{position:absolute;right:50%;top:-3px;width:3px;height:14px;background:var(--amber)}
+.ic{pointer-events:auto;width:48px;min-height:48px;flex:none;border-radius:12px;background:#10231cd9;display:grid;place-items:center}.ic svg{width:25px;height:25px}
+#gauges{display:flex;gap:8px;max-width:900px;margin:8px auto 0;flex-wrap:wrap}
+.chip{background:#10231cd9;border-radius:10px;padding:5px 11px;display:flex;gap:7px;align-items:center;font-weight:700;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}.chip svg{width:21px;height:21px}
+#cargo.warn{background:var(--amber);color:var(--ink);animation:sh .16s infinite alternate}#dmg.warn{background:#c4321f}
+@keyframes sh{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+#msg{position:fixed;inset-inline:0;top:calc(152px + var(--st));margin:auto;width:fit-content;max-width:min(86vw,440px);padding:9px 18px;border-radius:12px;background:#10231ce0;text-align:center;font-size:17px;pointer-events:none;transition:opacity .3s}
+#pad{position:fixed;inset-inline:0;bottom:0;padding:0 var(--sx) calc(16px + var(--sb));display:flex;justify-content:space-between;align-items:flex-end;direction:ltr;pointer-events:none}
+#pad>*{pointer-events:auto;touch-action:none}
+#wheel{width:min(40vw,168px);aspect-ratio:1;border-radius:50%;background:#10231c66;padding:0;cursor:grab}#wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}
+#feet{display:flex;gap:12px;align-items:flex-end}
+.ped{border-radius:16px;font-weight:800;font-size:16px;display:grid;place-items:center;border:3px solid #ffffff55;touch-action:none}
+#brake{width:74px;height:84px;background:#a92b1be6}#gas{width:74px;height:124px;background:#0b6b45ee}.ped.on{filter:brightness(1.45);transform:translateY(3px)}
+#side{display:flex;flex-direction:column;gap:10px;margin-bottom:4px}#horn{width:58px;height:58px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center}#horn svg{width:30px;height:30px}#horn:active{transform:scale(.93)}
+@media(max-height:480px){#msg{top:calc(112px + var(--st))}#home{padding-top:8px}#home h1{font-size:44px}#home p{display:none}#board{padding:12px}#map button{min-height:48px;font-size:19px}#gauges{margin-top:6px}#gas{height:96px}#brake{height:72px}#wheel{width:138px}#pad{padding-bottom:calc(8px + var(--sb))}}
+
+#end{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#04140eb3}
+#card{width:min(100%,390px);padding:26px 24px 24px;text-align:center;max-height:100%;overflow:auto}
+#card h2{font-size:34px}#card p{margin:8px 0 18px;font-size:17px}
+#card ul{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px;text-align:start}#card li{background:var(--deep);border-radius:10px;padding:9px 12px;display:flex;gap:10px;align-items:center;font-size:16px;line-height:1.4}
+#card li svg{width:28px;height:28px;flex:none}#card li.no{color:#a9c9ba}
+#acts{display:grid;gap:12px}#acts.two{grid-template-columns:1fr 1fr}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="الطريق الجبلي"></canvas>
+<div id="load">طريق العقبة</div>
+
+<section id="home">
+  <header><h1>طريق العقبة</h1><p>أوصل الحافلة وحمولتها إلى القرية</p></header>
+  <div id="board" class="sign"><nav id="map" aria-label="المراحل"></nav><button class="btn" id="play">ابدأ القيادة</button></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="bar">
+    <button class="ic" id="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div class="sign"><div id="row"><span id="name"></span><span id="speed"></span><span id="time"></span></div><div id="way"><i></i><b></b></div></div>
+    <button class="ic" id="view" aria-label="غيّر الكاميرا"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+  </div>
+  <div id="gauges">
+    <div class="chip" id="cargo"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></svg><span></span></div>
+    <div class="chip" id="dmg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span></span></div>
+  </div>
+</div>
+<div id="msg" role="status" style="opacity:0"></div>
+<div id="pad" hidden>
+  <div id="wheel" role="slider" aria-label="المقود: اسحب يمينًا أو يسارًا" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#15201b" stroke-width="12"/><circle cx="50" cy="50" r="42" stroke="#3c4a43" stroke-width="7"/><path d="M12 47h24M64 47h24M50 62v26" stroke="#3c4a43" stroke-width="10"/><circle cx="50" cy="50" r="15" fill="#0b6b45" stroke="#fff" stroke-width="2"/><path d="M43 53l7-9 7 9" stroke="#ffb21c" stroke-width="4"/><path d="M50 5v7" stroke="#ffb21c" stroke-width="4"/></svg></div>
+  <div id="feet">
+    <div id="side"><button id="horn" aria-label="البوق"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10zM18.5 9a4 4 0 0 1 0 6"/></svg></button></div>
+    <button class="ped" id="brake">فرامل</button><button class="ped" id="gas">وقود</button>
+  </div>
+</div>
+<div id="end" role="dialog" aria-modal="true" aria-labelledby="endT" hidden><div id="card" class="sign"></div></div>
+
+<script src="three.min.js"></script>
+<script src="drive.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
