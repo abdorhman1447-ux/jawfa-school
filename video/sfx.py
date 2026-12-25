@@ -1,8 +1,9 @@
 # مؤثرات صوتية فقط (بلا موسيقى) متزامنة مع film.html -> sfx.wav
-import numpy as np, wave
-SR=48000; N=SR*60; L=np.zeros((N,2)); rng=np.random.default_rng(7)
+import numpy as np, wave, json
+TM=np.array(json.load(open('timing.json')))
+SR=48000; N=int(SR*69.5); L=np.zeros((N,2)); rng=np.random.default_rng(7)
 def put(t,x,g,pan=0):
-    i=int(t*SR); x=x[:N-i]*g; L[i:i+len(x),0]+=x*(1-pan)**.5; L[i:i+len(x),1]+=x*(1+pan)**.5
+    i=int(np.interp(t,TM[:,0],TM[:,1])*SR); x=x[:N-i]*g; L[i:i+len(x),0]+=x*(1-pan)**.5; L[i:i+len(x),1]+=x*(1+pan)**.5
 def noise(d,lo,hi):
     n=int(d*SR); X=np.fft.rfft(rng.standard_normal(n)); f=np.fft.rfftfreq(n,1/SR)
     X*=np.exp(-((np.log(f+1)-np.log((lo*hi)**.5))/(np.log(hi/lo)/2))**2); y=np.fft.irfft(X,n); return y/abs(y).max()
@@ -24,7 +25,7 @@ for i in range(7): put(14.3+i*.42,pop(330+i*40),.12)
 put(17.85,bell(988),.10); put(18.0,bell(1319),.08)
 put(20.5,pop(400),.18,.3); put(20.7,pop(470),.18,-.3); put(21.8,bell(784),.10); put(21.93,bell(1175),.10)
 for k in range(5): put(26.6+k*.75,pop(380+k*50),.2,(-1)**k*.25)
-s=noise(2.1,1800,6000); p=np.linspace(0,1,len(s)); put(33.9,s*(.35+.65*abs(np.sin(p*38)))*np.minimum(1,np.minimum(p,1-p)*12),.05)
+s=noise(2.3,1800,6000); p=np.linspace(0,1,len(s)); put(33.9,s*(.35+.65*abs(np.sin(p*38)))*np.minimum(1,np.minimum(p,1-p)*12),.05)
 for k in range(6): put(36.2+k*.4,pop(380+k*35),.13)
 for t in (42.1,43.7,45.2):
     put(t,pop(430),.2)

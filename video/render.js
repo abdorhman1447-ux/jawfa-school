@@ -1,6 +1,6 @@
 // node render.js            => silent.mp4 (30fps)   |  node render.js --at 1,2,3 dir => stills
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),path=require('path');
-const FPS=30,DUR=60,N=4,at=process.argv.indexOf('--at');
+const FPS=30,DUR=69.5,N=4,at=process.argv.indexOf('--at');
 (async()=>{const b=await chromium.launch();const pg=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.goto('file://'+path.join(__dirname,'film.html')+'?render');await p.evaluate(async()=>{await Promise.all([...document.fonts].map(f=>f.load()));await Promise.all([...document.images].map(i=>i.decode()))});return p};
 if(at>0){const p=await pg(),d=process.argv[at+2];fs.mkdirSync(d,{recursive:true});for(const t of process.argv[at+1].split(',')){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${d}/${(+t).toFixed(2).padStart(5,'0')}.jpg`,type:'jpeg',quality:85})}return b.close()}
 const out=process.argv[2]||'silent.mp4',parts=[];
